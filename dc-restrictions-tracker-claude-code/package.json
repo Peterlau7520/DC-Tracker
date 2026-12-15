@@ -1,0 +1,17 @@
+{
+  "name": "dc-restrictions-tracker",
+  "private": true,
+  "description": "State data center restrictions + Epoch AI data center capacity, driven by data/dc_tracker.xlsx",
+  "scripts": {
+    "test": "node tests/smoke.js",
+    "serve": "python3 -m http.server 8000",
+    "assemble": "python3 src/assemble.py src/page.html src/loader.js index.html",
+    "shapes": "node pipeline/build_us_shapes.mjs vendor/us-states.js"
+  },
+  "devDependencies": {
+    "playwright": "1.47.2",
+    "d3-geo": "3.1.1",
+    "topojson-client": "3.1.0",
+    "us-atlas": "3.0.1"
+  }
+}

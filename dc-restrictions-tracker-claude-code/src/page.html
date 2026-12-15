@@ -1,0 +1,1803 @@
+<meta name="dash-one-writer">
+<style>
+.dcm { container-type: inline-size; display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.dcm h1, .dcm h2, .dcm h3, .dcm p { margin: 0; }
+.dcm-head { display: grid; gap: var(--cds-gap-sm); }
+.dcm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; }
+.dcm-lede { font-size: var(--cds-font-size-body); max-width: 74ch; line-height: 1.55; }
+.dcm-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.dcm-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 84ch; line-height: 1.5; }
+.dcm-top { display: grid; gap: var(--cds-gap-lg); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 900px) { .dcm-top { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; } }
+.dcm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; display: grid; gap: var(--cds-gap-md); }
+.dcm-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.dcm-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; }
+.dcm-ctl { display: inline-flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); }
+.dcm-legend[hidden] { display: none; }
+.dcm-li { display: inline-flex; align-items: center; gap: 6px; }
+.dcm-li b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.dcm-sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--color-border-line); display: inline-block; flex: none; box-sizing: border-box; }
+[data-def] { cursor: help; }
+.dcm-li[data-def] { border-radius: 4px; }
+[data-def]:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.dcm-lt, th[data-def] > span { text-decoration: underline dotted var(--color-fg-muted); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dcm-deftip { position: fixed; z-index: 20; left: 0; top: 0; width: max-content; max-width: min(320px, calc(100vw - 24px)); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.45; color: var(--color-fg); pointer-events: none; }
+.dcm-deftip[hidden] { display: none; }
+.dcm-deftip strong { display: block; font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.dcm-deftip span { display: block; color: var(--cds-text-secondary); }
+.dcm-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.dcm-li[data-hl] { cursor: pointer; padding: 1px 5px; margin: -1px -5px; border-radius: 6px; transition: opacity .15s; }
+.dcm-li[data-hl]:hover { background: var(--color-bg); }
+.dcm-li.is-on { background: var(--color-bg); box-shadow: inset 0 0 0 1px var(--color-fg-muted); }
+.dcm-li.is-off { opacity: 0.45; }
+.dcm-clear { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: none; border: 0; padding: 1px 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dcm-clear[hidden] { display: none; }
+.dcm-clear:focus-visible, .dcm-more:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.dcm-statecap { display: grid; gap: var(--cds-gap-sm); }
+.dcm-statecap .dcm-sub { margin: 0; }
+.dcm-more { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 3px 10px; cursor: pointer; margin-top: 4px; }
+.dcm-more:hover { background: var(--color-bg); }
+.dcm-chart g.dcm-srow { cursor: pointer; outline: none; }
+.dcm-chart g.dcm-srow:focus-visible text.dcm-sname { text-decoration: underline; }
+.dcm-chart g.dcm-srow.is-sel text.dcm-sname { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dcm-badge[hidden] { display: none; }
+.dcm-map { position: relative; min-height: 220px; }
+.dcm-map svg { display: block; max-width: 100%; height: auto; }
+.dcm-map svg.is-zoomed { cursor: grab; }
+.dcm-map svg.is-zoomed:active { cursor: grabbing; }
+.dcm-zoom { position: absolute; right: 6px; transform: translateY(-100%); display: flex; flex-direction: column; gap: 4px; z-index: 1; }
+.dcm-zoom button { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; font: inherit; font-size: 16px; line-height: 1; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; cursor: pointer; }
+.dcm-zoom button:hover:not(:disabled) { background: var(--color-bg); }
+.dcm-zoom button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.dcm-zoom button:disabled { opacity: 0.4; cursor: default; }
+.dcm-zoom button[hidden] { display: none; }
+.dcm-state { cursor: pointer; outline: none; }
+.dcm-state:focus-visible { stroke: var(--color-fg); stroke-width: 2px; }
+.dcm-key text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); }
+.dcm-tile { cursor: pointer; outline: none; }
+.dcm-tile text { pointer-events: none; font-variant-numeric: tabular-nums; }
+.dcm-tile:focus-visible rect { stroke: var(--color-fg); stroke-width: 2.5px; }
+.dcm-tip { position: absolute; z-index: 2; pointer-events: none; max-width: 240px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.4; }
+.dcm-tip[hidden] { display: none; }
+.dcm-tip strong { display: block; font-weight: var(--cds-font-weight-medium); }
+.dcm-tip span { display: block; color: var(--cds-text-secondary); }
+.dcm-hint { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-sec { display: grid; gap: 3px; }
+.dcm-sec h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.dcm-sec p { line-height: 1.55; }
+.dcm-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-meta span { color: var(--color-fg); }
+.dcm-dname { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.15; }
+.dcm-badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-bg); white-space: nowrap; }
+.dcm-src { margin: 0; padding-left: 1.1em; font-size: var(--cds-font-size-caption); display: grid; gap: 2px; }
+.dcm-src a { color: inherit; }
+.dcm-scroll { overflow-x: auto; }
+.dcm-table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: var(--cds-font-size-caption); }
+.dcm-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--cds-text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.dcm-table th.num { text-align: right; }
+.dcm-table td { padding: 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.45; }
+.dcm-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dcm-table td.dcm-wide { min-width: 240px; }
+.dcm-table td.dcm-nowrap { white-space: nowrap; }
+.dcm-table tbody tr { cursor: pointer; }
+.dcm-table tbody tr:hover td, .dcm-table tbody tr.is-sel td { background: var(--color-bg); }
+.dcm-table tbody tr.is-sel td:first-child { box-shadow: inset 3px 0 0 var(--color-fg); }
+.dcm-about { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-about summary { cursor: pointer; color: var(--color-fg); }
+.dcm-about p { margin: var(--cds-gap-sm) 0 0; max-width: 84ch; line-height: 1.55; }
+.dcm-about a { color: inherit; }
+.dcm [data-dash-source-state=refreshing] { opacity: .5; }
+.dcm-two { display: grid; gap: var(--cds-gap-lg); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 900px) { .dcm-two { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+.dcm-sub { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.dcm-chart { position: relative; min-height: 180px; }
+.dcm-chart svg { display: block; max-width: 100%; height: auto; }
+.dcm-chart text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.dcm-chart text.dcm-strong { fill: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dcm-chart rect.dcm-seg { cursor: default; }
+.dcm-sites { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.dcm-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); cursor: pointer; }
+.dcm-ctls { display: inline-flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: center; }
+/* Phase bars: live now / due by end of 2027 / due 2028 or later */
+.dcm-pbar { display: flex; height: 8px; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--color-border-line); }
+.dcm-pbar > span { height: 100%; flex: none; }
+.dcm-pbar.is-lg { height: 14px; }
+.dcm-pbar.is-sm { height: 7px; width: 132px; }
+/* Owner cards */
+.dcm-ocards { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+.dcm-ocard { font: inherit; color: inherit; text-align: left; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: grid; gap: 6px; align-content: start; cursor: pointer; min-width: 0; }
+.dcm-ocard:hover { border-color: var(--color-fg-muted); }
+.dcm-ocard:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.dcm-ocard[aria-pressed="true"] { background: var(--color-panel); border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+.dcm-ocard .dcm-oname { font-weight: var(--cds-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dcm-ocard .dcm-obig { font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dcm-ocard .dcm-obig small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-ocard .dcm-osub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.dcm-ocard .dcm-osub b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dcm-ocards .dcm-more { align-self: center; justify-self: start; }
+/* Side panel tabs */
+.dcm-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--color-border-line); }
+.dcm-tab { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 6px 10px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dcm-tab:hover { color: var(--color-fg); }
+.dcm-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dcm-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.dcm-pstack { display: grid; gap: var(--cds-gap-md); }
+.dcm-ostat { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.dcm-ostat b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.dcm-olist { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.dcm-olist button { font: inherit; font-size: var(--cds-font-size-caption); color: inherit; text-align: left; width: 100%; background: none; border: 0; border-radius: 6px; padding: 6px 8px; margin: 0 -8px; display: grid; gap: 2px; cursor: pointer; line-height: 1.4; }
+.dcm-olist button:hover, .dcm-olist button.is-sel { background: var(--color-bg); }
+.dcm-olist button.is-sel { box-shadow: inset 3px 0 0 var(--color-fg); }
+.dcm-olist button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.dcm-olist .dcm-otop { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); }
+.dcm-olist .dcm-otop b { font-weight: var(--cds-font-weight-medium); }
+.dcm-mute { color: var(--color-fg-muted); }
+.dcm-cofig { display: grid; gap: 4px; padding: var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); }
+.dcm-cofig h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.dcm-cobig { font-size: var(--cds-font-size-title); font-family: var(--font-anthropic-serif); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dcm-cobig small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.dcm-cofig a { color: inherit; }
+.dcm-covs { padding-top: 4px; border-top: 1px solid var(--color-border-line); margin-top: 2px; }
+.dcm-corows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.dcm-corows li { display: grid; grid-template-columns: 3.6em 1fr; gap: 8px; align-items: baseline; padding-top: 6px; border-top: 1px solid var(--color-border-line); }
+.dcm-corows li p { margin: 0; }
+.dcm-corows .dcm-mute { font-size: 0.95em; }
+.dcm-corow { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 4px; padding: 0 4px; text-align: center; white-space: nowrap; }
+.dcm-corows li.is-head .dcm-corow { color: var(--color-fg); border-color: var(--color-fg); }
+.dcm-comw { font-variant-numeric: tabular-nums; }
+/* Site tracker */
+.dcm-search { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 4px 8px; width: 13em; max-width: 100%; }
+.dcm-tracker { min-width: 1080px; }
+.dcm-tracker td.dcm-wide { min-width: 200px; max-width: 320px; }
+.dcm-tracker td .dcm-mute { display: block; font-size: 0.95em; }
+.dcm-tracker tr.dcm-grp td { background: var(--color-bg); padding: 7px 8px; font-variant-numeric: tabular-nums; }
+.dcm-tracker tr.dcm-grp td b { font-weight: var(--cds-font-weight-medium); margin-right: 6px; }
+.dcm-tracker tr.dcm-grp .dcm-caret { display: inline-block; width: 1em; color: var(--color-fg-muted); }
+.dcm-tsw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--color-border-line); box-sizing: border-box; margin-right: 5px; vertical-align: -1px; }
+.dcm-stage { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.dcm-stage::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--color-fg); flex: none; }
+.dcm-stage[data-stage="Operational"]::before { background: var(--color-fg); }
+.dcm-stage[data-stage="Expanding"]::before { background: linear-gradient(90deg, var(--color-fg) 50%, transparent 50%); }
+.dcm-stage[data-stage="Planned"]::before { border-style: dashed; border-color: var(--color-fg-muted); }
+/* Map: highlight ring for the selected or hovered site */
+.dcm-hot { display: none; }
+g.is-hot > .dcm-hot, g.is-sel > .dcm-hot { display: inline; }
+</style>
+
+<div class="dcm">
+  <header class="dcm-head" id="overview">
+    <h1 class="dcm-title">Data center restrictions by state</h1>
+    <p class="dcm-lede"><b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=pause">—</b> states have a statewide pause in force (<span data-draw="count" data-source="tier_counts" data-field="states" data-where="tier=pause">—</span>). <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=conditions">—</b> more make state permits depend on new conditions by governor's order, <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=cost">—</b> make data centers carry their grid or water costs, and <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=incentives">—</b> have cut back tax incentives without touching permits; <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=also">—</b> of the states with a stronger measure (<span data-draw="count" data-source="tier_counts" data-field="states" data-where="tier=also">—</span>) have cut theirs too. In <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=none">—</b>, nothing restrictive is in force statewide, so counties and cities decide.</p>
+    <p class="dcm-lede">On the other side of the ledger, <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Available">—</b> states still offer data centers a tax incentive and <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Trimmed or conditioned">—</b> more offer one with new trims or strings; <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Paused">—</b> have paused theirs, <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Repealed">—</b> have repealed theirs, and <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=None">—</b> don't offer one.</p>
+    <p class="dcm-note">As of November 9, 2026. Ratings and state summaries from Brownstein's Data Center Friendliness Tracker (October 27 edition); local counts from ElectricChoice (November 4); governor orders issued after Brownstein's last update from news reports and law-firm alerts.</p>
+    <p class="dcm-note"><a href="dc-restrictions-tracker.zip" download>Download everything (.zip)</a> · <a href="data/dc_tracker.xlsx" download>Spreadsheet only (.xlsx)</a></p>
+  </header>
+
+  <section class="dcm-card" id="owners">
+    <div class="dcm-bar">
+      <h2>AI data centers by owner</h2>
+      <div class="dcm-legend">
+        <span class="dcm-li" data-def="phase:live" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:live"></span><span class="dcm-lt">Live now</span></span>
+        <span class="dcm-li" data-def="phase:soon" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:soon"></span><span class="dcm-lt">Due by end of 2027</span></span>
+        <span class="dcm-li" data-def="phase:later" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:later"></span><span class="dcm-lt">Due 2028 or later</span></span>
+      </div>
+    </div>
+    <div class="dcm-ocards" data-draw="owner-cards" data-source="owner_summary"></div>
+    <p class="dcm-hint">Pick an owner to see its sites on the map, in the side panel, in the site tracker and in the capacity charts; pick it again to show everyone. Owner is Epoch's label, usually whoever runs the compute (Stargate sites are Oracle's), though for some leased sites it's the tenant or the developer.</p>
+  </section>
+
+  <div class="dcm-top">
+    <section class="dcm-card" id="map">
+      <div class="dcm-bar">
+        <h2>Where each state stands</h2>
+        <span class="dcm-ctls">
+        <label class="dcm-check"><input type="checkbox" id="dcm-rings" checked> AI data centers (Epoch)</label>
+        <label class="dcm-ctl">Owner
+          <select class="dash-select dcm-owner" data-draw="owner-options" aria-label="Show AI data centers for one owner"></select>
+        </label>
+        <label class="dcm-ctl">Color by
+          <select class="dash-select" id="dcm-mode" aria-label="Color the map by">
+            <option value="tier">Statewide action</option>
+            <option value="incentive">Tax incentive</option>
+            <option value="rating">Brownstein rating</option>
+            <option value="local">Local restrictions</option>
+          </select>
+        </label>
+        </span>
+      </div>
+      <div class="dcm-legend" data-legend="tier">
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:pause" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:pause"></span><span class="dcm-lt">Statewide pause</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=pause">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:conditions" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:conditions"></span><span class="dcm-lt">Statewide permit conditions</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=conditions">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:cost" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:cost"></span><span class="dcm-lt">Cost rules</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=cost">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:incentives" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:incentives"></span><span class="dcm-lt">Incentive cutbacks</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=incentives">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:none" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:none"></span><span class="dcm-lt">No statewide restriction</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=none">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="tier:also" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="stripes"></span><span class="dcm-lt">Also cut tax incentives</span> <b data-draw="count" data-source="tier_counts" data-field="n" data-where="tier=also">—</b></span>
+        <button type="button" class="dcm-clear" data-hl-clear="map" hidden>Show all</button>
+      </div>
+      <div class="dcm-legend" data-legend="incentive" hidden>
+        <span class="dcm-li" data-hl="map" role="button" data-def="incentive:Available" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="incentive:Available"></span><span class="dcm-lt">Available</span> <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Available">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="incentive:Trimmed or conditioned" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="incentive:Trimmed or conditioned"></span><span class="dcm-lt">Trimmed or conditioned</span> <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Trimmed or conditioned">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="incentive:Paused" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="incentive:Paused"></span><span class="dcm-lt">Paused</span> <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Paused">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="incentive:Repealed" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="incentive:Repealed"></span><span class="dcm-lt">Repealed</span> <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=Repealed">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="incentive:None" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="incentive:None"></span><span class="dcm-lt">None</span> <b data-draw="count" data-source="incentive_counts" data-field="n" data-where="status=None">—</b></span>
+        <button type="button" class="dcm-clear" data-hl-clear="map" hidden>Show all</button>
+      </div>
+      <div class="dcm-legend" data-legend="rating" hidden>
+        <span class="dcm-li" data-hl="map" role="button" data-def="rating:Unfriendly" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="rating:Unfriendly"></span><span class="dcm-lt">Unfriendly</span> <b data-draw="count" data-source="rating_counts" data-field="n" data-where="rating=Unfriendly">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="rating:Neutral" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="rating:Neutral"></span><span class="dcm-lt">Neutral</span> <b data-draw="count" data-source="rating_counts" data-field="n" data-where="rating=Neutral">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="rating:Friendly" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="rating:Friendly"></span><span class="dcm-lt">Friendly</span> <b data-draw="count" data-source="rating_counts" data-field="n" data-where="rating=Friendly">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="rating:Not covered" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="rating:Not covered"></span><span class="dcm-lt">Not covered</span> <b data-draw="count" data-source="rating_counts" data-field="n" data-where="rating=Not covered">—</b></span>
+        <button type="button" class="dcm-clear" data-hl-clear="map" hidden>Show all</button>
+      </div>
+      <div class="dcm-legend" data-legend="local" hidden>
+        <span class="dcm-li" data-hl="map" role="button" data-def="local:none" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="local:none"></span><span class="dcm-lt">None</span> <b data-draw="count" data-source="local_bins" data-field="n" data-where="bin=none">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="local:low" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="local:low"></span><span class="dcm-lt">1–9</span> <b data-draw="count" data-source="local_bins" data-field="n" data-where="bin=low">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="local:mid" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="local:mid"></span><span class="dcm-lt">10–29</span> <b data-draw="count" data-source="local_bins" data-field="n" data-where="bin=mid">—</b></span>
+        <span class="dcm-li" data-hl="map" role="button" data-def="local:high" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="local:high"></span><span class="dcm-lt">30 or more</span> <b data-draw="count" data-source="local_bins" data-field="n" data-where="bin=high">—</b></span>
+        <button type="button" class="dcm-clear" data-hl-clear="map" hidden>Show all</button>
+      </div>
+      <div class="dcm-map" id="tile-map" data-draw="map" data-source="states state_future"></div>
+      <p class="dcm-hint">Click a legend label to highlight those states (click again to show all). Point at a state or a circle for a summary; select a state to see its full entry. Zoom with the + and − buttons, a pinch, or Ctrl/⌘ + scroll, and drag to pan once zoomed in. Circles are the AI data centers Epoch tracks, placed at city level.</p>
+    </section>
+
+    <section class="dcm-card dcm-panel" id="state" aria-live="polite">
+      <div class="dcm-tabs" role="tablist" aria-label="Show details for">
+        <button type="button" class="dcm-tab" role="tab" data-tab="state" aria-selected="true">State: <span data-draw="tab-label" data-tab-of="state">—</span></button>
+        <button type="button" class="dcm-tab" role="tab" data-tab="owner" aria-selected="false">Owner: <span data-draw="tab-label" data-tab-of="owner">—</span></button>
+      </div>
+      <div class="dcm-pstack" data-panel="state">
+      <div class="dcm-sec">
+        <h2 class="dcm-dname" data-draw="d-name" data-source="states" data-field="state">—</h2>
+        <div class="dcm-badges"><span class="dcm-badge" data-draw="d-tier" data-source="states" data-field="tier_label">—</span><span class="dcm-badge" data-draw="d-also" data-source="states" data-field="incentive_status" hidden></span></div>
+      </div>
+      <div class="dcm-sec">
+        <h3>In force statewide</h3>
+        <p data-draw="d-statewide" data-source="states" data-field="statewide_detail">—</p>
+      </div>
+      <div class="dcm-sec">
+        <h3>Tax incentive for new projects</h3>
+        <p><span data-draw="d-inc" data-source="states" data-field="incentive_status">—</span>. <span data-draw="d-incnote" data-source="states" data-field="incentive_note">—</span></p>
+      </div>
+      <div class="dcm-sec">
+        <h3>Brownstein's take</h3>
+        <p class="dcm-meta">Rating <span data-draw="d-rating" data-source="states" data-field="bhfs_rating">—</span> · moratorium flag <span data-draw="d-mor" data-source="states" data-field="bhfs_moratorium">—</span> · updated <span data-draw="d-updated" data-source="states" data-field="bhfs_updated">—</span></p>
+        <p data-draw="d-take" data-source="states" data-field="bhfs_take">—</p>
+      </div>
+      <div class="dcm-sec">
+        <h3>Local restrictions</h3>
+        <p><span data-draw="d-localn" data-source="states" data-field="local_count">—</span> tracked by ElectricChoice. <span data-draw="d-local" data-source="states" data-field="local_detail">—</span></p>
+      </div>
+      <div class="dcm-sec">
+        <h3>Epoch-tracked AI data centers here</h3>
+        <ul class="dcm-sites" data-draw="d-sites" data-source="sites_joined"></ul>
+      </div>
+      <div class="dcm-sec">
+        <h3>Sources</h3>
+        <ul class="dcm-src" data-draw="d-sources" data-source="states" data-field="sources"></ul>
+      </div>
+      </div>
+      <div class="dcm-pstack" data-panel="owner" data-draw="o-panel" data-source="owner_summary sites_all" hidden></div>
+    </section>
+  </div>
+
+  <section class="dcm-card" id="sites">
+    <div class="dcm-bar">
+      <h2>Site tracker</h2>
+      <span class="dcm-ctls">
+        <input type="search" class="dcm-search" id="dcm-sitesearch" placeholder="Search site, city, customer" aria-label="Search sites">
+        <label class="dcm-ctl">Owner
+          <select class="dash-select dcm-owner" data-draw="owner-options" aria-label="Show sites for one owner"></select>
+        </label>
+        <label class="dcm-ctl">Stage
+          <select class="dash-select" id="dcm-stage" aria-label="Show sites at one stage">
+            <option value="">All stages</option>
+            <option value="Operational">Operational</option>
+            <option value="Expanding">Expanding</option>
+            <option value="Under construction">Under construction</option>
+            <option value="Planned">Planned</option>
+          </select>
+        </label>
+        <label class="dcm-ctl">Show
+          <select class="dash-select" id="dcm-sitefilter" aria-label="Which sites to list">
+            <option value="all">All US sites</option>
+            <option value="future">Still building</option>
+            <option value="local">With a local action</option>
+          </select>
+        </label>
+        <label class="dcm-ctl">Group by
+          <select class="dash-select" id="dcm-group" aria-label="Group the sites by">
+            <option value="owner">Owner</option>
+            <option value="tier">Statewide action</option>
+            <option value="">No grouping</option>
+          </select>
+        </label>
+      </span>
+    </div>
+    <div class="dcm-bar">
+      <p class="dcm-hint" data-draw="site-count" data-source="sites_joined">—</p>
+      <div class="dcm-legend">
+        <span class="dcm-li" data-def="phase:live" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:live"></span><span class="dcm-lt">Live now</span></span>
+        <span class="dcm-li" data-def="phase:soon" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:soon"></span><span class="dcm-lt">Due by end of 2027</span></span>
+        <span class="dcm-li" data-def="phase:later" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:later"></span><span class="dcm-lt">Due 2028 or later</span></span>
+      </div>
+    </div>
+    <div class="dcm-scroll">
+      <table class="dcm-table dcm-tracker" data-source="sites_joined" data-row-key="site">
+        <thead>
+          <tr>
+            <th data-field="site">Site</th>
+            <th data-field="state">State</th>
+            <th data-field="stage">Stage</th>
+            <th data-field="status_now">Status now → at last milestone</th>
+            <th data-field="planned" data-def="col:bar" tabindex="0" aria-describedby="dcm-deftip"><span>Live share of full build</span></th>
+            <th data-field="power_now" class="num" data-def="col:now" tabindex="0" aria-describedby="dcm-deftip"><span>Now (MW)</span></th>
+            <th data-field="soon" class="num" data-def="col:soon" tabindex="0" aria-describedby="dcm-deftip"><span>By end of 2027 (MW)</span></th>
+            <th data-field="planned" class="num" data-def="col:planned" tabindex="0" aria-describedby="dcm-deftip"><span>Planned (MW)</span></th>
+            <th data-field="rep_gross" data-def="col:rep" tabindex="0" aria-describedby="dcm-deftip"><span>Company-reported</span></th>
+            <th data-field="planned_by">Planned by</th>
+            <th data-field="local_note">Local action at or near the site</th>
+          </tr>
+        </thead>
+        <tbody data-draw="site-rows"></tbody>
+      </table>
+    </div>
+    <p class="dcm-hint">Select a site to find it on the map; point at a row to highlight its circle. Status text is Epoch's description of the site today and at its last planned milestone. MW columns are Epoch's facility power (everything the site draws, including cooling); company-reported figures are shown as disclosed.</p>
+  </section>
+
+  <section class="dcm-card" id="capacity">
+    <div class="dcm-bar">
+      <h2>Planned AI capacity in restricted states</h2>
+      <span class="dcm-ctls">
+      <label class="dcm-ctl">Owner
+        <select class="dash-select dcm-owner" data-draw="owner-options" aria-label="Show capacity for one owner"></select>
+      </label>
+      <label class="dcm-ctl">Group by
+        <select class="dash-select" id="dcm-role" aria-label="Group companies by">
+          <option value="owner">Owner</option>
+          <option value="customer">Customer</option>
+        </select>
+      </label>
+      </span>
+    </div>
+    <p class="dcm-note" data-draw="owner-note" hidden></p>
+    <p class="dcm-lede">Epoch expects <b data-draw="count" data-source="exposure_tiers" data-field="future_gw" data-where="tier=all">—</b> GW more at <b data-draw="count" data-source="exposure_tiers" data-field="sites" data-where="tier=all">—</b> US AI data centers it tracks. <b data-draw="count" data-source="exposure_tiers" data-field="future_gw" data-where="tier=pause">—</b> GW of that (<b data-draw="count" data-source="exposure_tiers" data-field="share_pct" data-where="tier=pause">—</b>%) is in states with a statewide pause (<span data-draw="count" data-source="exposure_tiers" data-field="states" data-where="tier=pause">—</span>), and <b data-draw="count" data-source="exposure_tiers" data-field="future_gw" data-where="tier=restricted">—</b> GW more (<b data-draw="count" data-source="exposure_tiers" data-field="share_pct" data-where="tier=restricted">—</b>%) faces permit conditions, cost rules or incentive cutbacks.</p>
+    <div class="dcm-legend">
+      <span class="dcm-li" data-hl="cap" role="button" data-def="tier:pause" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:pause"></span><span class="dcm-lt">Statewide pause</span></span>
+      <span class="dcm-li" data-hl="cap" role="button" data-def="tier:conditions" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:conditions"></span><span class="dcm-lt">Statewide permit conditions</span></span>
+      <span class="dcm-li" data-hl="cap" role="button" data-def="tier:cost" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:cost"></span><span class="dcm-lt">Cost rules</span></span>
+      <span class="dcm-li" data-hl="cap" role="button" data-def="tier:incentives" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:incentives"></span><span class="dcm-lt">Incentive cutbacks</span></span>
+      <span class="dcm-li" data-hl="cap" role="button" data-def="tier:none" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="tier:none"></span><span class="dcm-lt">No statewide restriction</span></span>
+      <button type="button" class="dcm-clear" data-hl-clear="cap" hidden>Show all</button>
+    </div>
+    <div class="dcm-two">
+      <div>
+        <h3 class="dcm-sub">By company: capacity still to come</h3>
+        <div class="dcm-chart" id="company-chart" data-draw="companies" data-source="company_exposure"></div>
+      </div>
+      <div>
+        <h3 class="dcm-sub">By the year it's due</h3>
+        <div class="dcm-chart" id="year-chart" data-draw="years" data-source="year_exposure"></div>
+      </div>
+    </div>
+    <div class="dcm-statecap">
+      <h3 class="dcm-sub">By state: live now and still to come</h3>
+      <div class="dcm-legend">
+        <span class="dcm-li" data-hl="phase" role="button" data-def="phase:live" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:live"></span><span class="dcm-lt">Live now</span> <b data-draw="count" data-source="phase_totals" data-field="gw" data-where="phase=live">—</b> GW</span>
+        <span class="dcm-li" data-hl="phase" role="button" data-def="phase:soon" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:soon"></span><span class="dcm-lt">Due by end of 2027</span> <b data-draw="count" data-source="phase_totals" data-field="gw" data-where="phase=soon">—</b> GW</span>
+        <span class="dcm-li" data-hl="phase" role="button" data-def="phase:later" tabindex="0" aria-describedby="dcm-deftip"><span class="dcm-sw" data-sw="phase:later"></span><span class="dcm-lt">Due 2028 or later</span> <b data-draw="count" data-source="phase_totals" data-field="gw" data-where="phase=later">—</b> GW</span>
+        <button type="button" class="dcm-clear" data-hl-clear="phase" hidden>Show all</button>
+      </div>
+      <div class="dcm-chart" id="state-chart" data-draw="state-phases" data-source="state_phases"></div>
+      <p class="dcm-hint">Epoch-tracked US sites only. The square beside each state is its statewide action, in the colors above; stripes mean it also cut its tax incentive. Select a state to see its entry.</p>
+    </div>
+    <p class="dcm-hint">Capacity still to come is Epoch's facility power at a site's last planned milestone minus its power today; the by-state split uses Epoch's dated milestones for each building or phase. A site counts in full for each customer Epoch lists, so customer bars overlap.</p>
+  </section>
+
+  <section class="dcm-card" id="all-states">
+    <div class="dcm-bar">
+      <h2>All 50 states and DC</h2>
+      <label class="dcm-ctl">Show
+        <select class="dash-select" id="dcm-filter" aria-label="Filter the table by statewide action">
+          <option value="">All groups</option>
+          <option value="pause">Statewide pause</option>
+          <option value="conditions">Statewide permit conditions</option>
+          <option value="cost">Cost rules</option>
+          <option value="incentives">Incentive cutbacks</option>
+          <option value="none">No statewide restriction</option>
+        </select>
+      </label>
+    </div>
+    <div class="dcm-scroll">
+      <table class="dcm-table" data-source="states" data-row-key="abbr">
+        <thead>
+          <tr>
+            <th data-field="state">State</th>
+            <th data-field="tier_label" data-def="col:tier" tabindex="0" aria-describedby="dcm-deftip"><span>Statewide action</span></th>
+            <th data-field="statewide_detail">In force statewide</th>
+            <th data-field="incentive_status" data-def="col:incentive" tabindex="0" aria-describedby="dcm-deftip"><span>Tax incentive</span></th>
+            <th data-field="bhfs_rating" data-def="col:rating" tabindex="0" aria-describedby="dcm-deftip"><span>Brownstein</span></th>
+            <th data-field="local_count" class="num" data-def="col:local" tabindex="0" aria-describedby="dcm-deftip"><span>Local</span></th>
+            <th data-field="local_detail">Notable local actions</th>
+          </tr>
+        </thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="dcm-about" id="about">
+    <summary>How states are grouped, and where the data comes from</summary>
+    <p><strong>Statewide pause:</strong> a state order in force that stops permits, grid connections or approvals for a class of new data centers. <strong>Statewide permit conditions:</strong> a governor's order that makes state permits or approvals for large projects (usually 25 MW and up) depend on new conditions, such as local approval, an energy plan or cost commitments, without stopping them. <strong>Cost rules:</strong> laws or utility-regulator rules that make data centers pay for the grid or water infrastructure built to serve them, rather than spreading it across other customers; permits move as before. <strong>Incentive cutbacks:</strong> the state's action in force is limited to pausing, repealing, trimming or attaching strings to its data center tax breaks. A state with more than one measure is grouped by its strongest, in this order: pause, permit conditions, cost rules, incentive cutbacks. If a state in one of the first three groups has also paused, repealed or trimmed its tax incentive, the map adds stripes in the incentive color and its entry shows both. <strong>No statewide restriction:</strong> nothing restrictive is in force at the state level, though bills may be pending or have failed.</p>
+    <p><strong>Tax incentive</strong> is whether a new project can still get a dedicated data center tax break today, read from Brownstein's state summaries and checked against news and NCSL's count of 38 states with incentives. Arkansas, Wyoming and South Dakota come from news reports, since Brownstein's summaries don't say. New York has no dedicated program; it is marked Available because an older sales tax rule and local IDA deals give data centers breaks.</p>
+    <p>The grouping is ours, built from <a href="https://www.bhfs.com/data-center-tracker/" target="_blank" rel="noopener noreferrer">Brownstein's state profiles</a> plus governor orders issued after them. Brownstein's own rating is shown separately and can differ: it still rates Kentucky Friendly, and its Oregon and Massachusetts profiles predate those states' September and October orders. Brownstein doesn't cover DC.</p>
+    <p><strong>Planned capacity</strong> comes from <a href="https://epoch.ai/data/ai-data-centers" target="_blank" rel="noopener noreferrer">Epoch AI's Frontier Data Centers hub</a> (November 6, 2026 release, CC BY 4.0). All MW figures are facility power: everything a site draws, including cooling, which Epoch puts at 1.4 times the IT power of the computing equipment. Two Oracle-leased sites Epoch doesn't track (Applied Digital Polaris Forge 2 and DataBank Red Oak) come from the companies' IT figures times the same 1.4. Company-reported IT and gross power, where disclosed, are listed separately in the site tracker. Power now is Epoch's facility power estimate at the latest milestone on or before November 9, 2026; still to come is the gap to the site's last planned milestone. Epoch tracks about 96 of the largest AI data centers worldwide, so smaller sites and many neocloud projects aren't included. The by-state chart splits each site's remaining capacity with Epoch's dated milestones (each building or phase has its own expected date) into what is due by the end of 2027 and what is due in 2028 or later. Epoch doesn't label milestones as under construction or planned: capacity due within about a year is generally already being built, while 2028-and-later phases range from under construction to not yet started. Each site takes its host state's restrictions from the state data above, so editing a state updates its sites. Local actions at or near each site are our own matches against the local trackers and are not exhaustive; most local moratoriums apply only to new applications, not to projects already approved.</p>
+    <p>Local counts are <a href="https://www.electricchoice.com/datacenters/moratoriums/" target="_blank" rel="noopener noreferrer">ElectricChoice's</a> per-state tallies of moratoriums, bans, zoning limits and, in a few states, the governor's own order; in Florida and Georgia they include measures not yet in force. Treat them as a floor; other trackers count differently.</p>
+  </details>
+  <div class="dcm-deftip" id="dcm-deftip" data-draw="deftip" role="tooltip" hidden></div>
+</div>
+
+<script src="us-states.js"></script>
+<script>
+const DCM = window.dcm = Object.assign({sel: 'TX', mode: 'tier', filter: '', refocus: false, rings: true, role: 'owner', siteFilter: 'all', owner: '', panel: 'state', site: null, stage: '', q: '', group: 'owner', collapsed: {}, ownersAll: false, hlMap: null, hlCap: null, hlPhase: null, stateAll: false}, window.dcm || {});
+const TIER_IDS = ['pause', 'conditions', 'cost', 'incentives', 'none'];
+const TIER_LABEL = {pause: 'Statewide pause', conditions: 'Statewide permit conditions', cost: 'Cost rules', incentives: 'Incentive cutbacks', none: 'No statewide restriction'};
+const encWhere = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+const fmtMW = d3.format(',.0f');
+const fmtMonth = (s) => { const t = d3.utcParse('%Y-%m-%d')(s); return t ? d3.utcFormat('%b %Y')(t) : '—'; };
+
+const C0 = dash.colors[0];
+const CRIT = 'var(--cds-chart-status-critical)';
+const BASE = 'var(--color-border-line)';
+// [fill, opacity, strong fill (light text), dashed outline]
+const C1 = dash.colors[1] || C0;
+const SCALES = {
+  tier: {pause: [CRIT, 1, true], conditions: [C0, 1, true], cost: [C0, 0.45, false], incentives: [C1, 0.45, false], none: [BASE, 1, false]},
+  incentive: {Available: [C1, 1, true], 'Trimmed or conditioned': [C1, 0.5, false], Paused: [C1, 0.2, false], Repealed: [BASE, 1, false, true], None: [BASE, 1, false]},
+  rating: {Unfriendly: [C0, 1, true], Neutral: [C0, 0.38, false], Friendly: [BASE, 1, false], 'Not covered': [BASE, 1, false, true]},
+  local: {none: [BASE, 1, false], low: [C0, 0.22, false], mid: [C0, 0.55, false], high: [C0, 1, true]},
+  phase: {live: ['var(--color-fg)', 0.78, true], soon: ['var(--color-fg)', 0.42, false], later: ['var(--color-fg)', 0.16, false]}
+};
+const PHASES = [['live', 'Live now'], ['soon', 'Due by end of 2027'], ['later', 'Due 2028 or later']];
+const NEAR_END = '2027-12-31'; // "due by end of 2027" cutoff
+const fmtCap = (mw) => (mw >= 1000 ? `${(mw / 1000).toFixed(1)} GW` : `${fmtMW(mw)} MW`);
+// Company figures keep the precision they were entered with (3,850 MW → 3.85 GW, 1,700 → 1.7 GW)
+const fmtCo = (mw) => (mw >= 1000 ? `${+(mw / 1000).toFixed(2)} GW` : `${fmtMW(mw)} MW`);
+const ORDER = {pause: 0, conditions: 1, cost: 2, incentives: 3, none: 4};
+const MODE_NAME = {tier: 'statewide action', incentive: 'tax incentive status', rating: "Brownstein's rating", local: 'number of local restrictions'};
+
+const CUT = new Set(['Trimmed or conditioned', 'Paused', 'Repealed']);
+// A state grouped by a stronger measure that has also cut its tax incentive
+const alsoCut = (r) => !!r && ['pause', 'conditions', 'cost'].includes(r.tier) && CUT.has(r.incentive_status);
+const STRIPES = `repeating-linear-gradient(45deg, ${C1} 0 2.5px, transparent 2.5px 5.5px)`;
+// Definitions shown when pointing at, tapping or focusing a label
+const DEFS = {
+  'tier:pause': ['Statewide pause', 'A state order in force that stops permits, grid connections or approvals for new data centers, usually above a size threshold, until a set date or until conditions are met. Temporary by design, though it can be extended.'],
+  'tier:conditions': ['Statewide permit conditions', "A governor's order that makes state permits or approvals for large projects (usually 25 MW and up) depend on new conditions, such as local approval, an energy plan or cost commitments. Projects that meet them can proceed."],
+  'tier:cost': ['Cost rules', 'A law or utility-regulator rule that makes data centers pay for the grid or water infrastructure built to serve them, instead of spreading the cost across other customers. Permits move as before.'],
+  'tier:incentives': ['Incentive cutbacks', "The state's only measure in force is a cut to its data center tax break: paused, repealed, trimmed or given new strings. Permits and power rules are unchanged."],
+  'tier:none': ['No statewide restriction', 'Nothing restrictive is in force at the state level. Bills may be pending or may have failed, and counties and cities can still restrict data centers locally.'],
+  'tier:also': ['Also cut tax incentives (stripes)', 'The state is colored by a stronger measure (a pause, permit conditions or cost rules) and has also paused, repealed or trimmed its data center tax break.'],
+  'incentive:Available': ['Available', 'A new project can still get a dedicated data center tax break today, such as a sales tax exemption on equipment and electricity or a property tax abatement.'],
+  'incentive:Trimmed or conditioned': ['Trimmed or conditioned', 'The tax break is still open to new projects, but the state has narrowed it or attached new conditions, such as water, utility cost or local tax requirements.'],
+  'incentive:Paused': ['Paused', 'The state has stopped taking applications or approving new awards for now, usually pending a review. Awards already made stand.'],
+  'incentive:Repealed': ['Repealed', 'The tax break has been ended by law for new projects. Awards already made generally stand.'],
+  'incentive:None': ['None', 'The state has no dedicated data center tax break.'],
+  'rating:Unfriendly': ['Unfriendly (Brownstein)', "Brownstein reads the state's policy climate as working against new data centers. This is Brownstein Hyatt Farber Schreck's own rating, not our grouping."],
+  'rating:Neutral': ['Neutral (Brownstein)', "Brownstein reads the state's policy climate as mixed: some support for data centers alongside new limits or pending bills. Brownstein's own rating, not our grouping."],
+  'rating:Friendly': ['Friendly (Brownstein)', "Brownstein reads the state as welcoming data centers, typically with incentives and few new limits. Brownstein's own rating, not our grouping."],
+  'rating:Not covered': ['Not covered', "Brownstein's tracker has no profile for this jurisdiction (DC)."],
+  'local:none': ['No local restrictions', 'ElectricChoice counts no local moratoriums, bans or zoning limits on data centers in the state.'],
+  'local:low': ['1–9 local restrictions', 'ElectricChoice counts 1 to 9 local moratoriums, bans or zoning limits on data centers, by counties, cities or towns. Treat counts as a floor.'],
+  'local:mid': ['10–29 local restrictions', 'ElectricChoice counts 10 to 29 local moratoriums, bans or zoning limits on data centers, by counties, cities or towns. Treat counts as a floor.'],
+  'local:high': ['30 or more local restrictions', 'ElectricChoice counts 30 or more local moratoriums, bans or zoning limits on data centers, by counties, cities or towns. Treat counts as a floor.'],
+  'col:tier': ['Statewide action', 'The strongest measure in force statewide, in this order: pause, permit conditions, cost rules, incentive cutbacks. Each state is in one group.'],
+  'col:incentive': ['Tax incentive', 'Whether a new project can still get a dedicated data center tax break today: Available, Trimmed or conditioned, Paused, Repealed or None.'],
+  'col:rating': ['Brownstein rating', "Brownstein Hyatt Farber Schreck's overall rating of the state (Unfriendly, Neutral or Friendly) from its Data Center Friendliness Tracker. It can differ from our grouping."],
+  'col:local': ['Local restrictions', "ElectricChoice's count of local moratoriums, bans and zoning limits on data centers in the state. A floor, not a census."],
+  'col:now': ['Now (MW)', "Epoch's estimate of the facility power operating at the site today."],
+  'col:future': ['Still to come (MW)', "Facility power at the site's last planned milestone minus its power today, per Epoch."],
+  'col:bar': ['Live share of full build', 'Each bar is that site\'s own full build (planned facility power), so every bar is the same length: dark is the share live now, middle is due by the end of 2027, light is due in 2028 or later. For the size in MW, see the Planned column.'],
+  'col:planned': ['Planned (MW)', "Facility power at the site's last planned milestone, per Epoch. The smaller figure under it is Epoch's IT power (the computing equipment alone); Epoch puts facility power at 1.4x IT power."],
+  'col:rep': ['Company-reported', 'What the company or its partners have disclosed for the full site: IT load, and gross power (what the site draws or is contracted for, or, where marked, what it can generate on site). Blank when not disclosed. Point at a figure for its source note.'],
+  'col:soon': ['By end of 2027 (MW)', "The part of the capacity still to come that Epoch's dated milestones put on line by the end of 2027."],
+  'phase:live': ['Live now', "Facility power operating today at Epoch-tracked sites, from Epoch's satellite-based estimates."],
+  'phase:soon': ['Due by end of 2027', "Capacity Epoch's dated milestones expect to switch on by the end of 2027. Buildings due this soon are generally already under construction."],
+  'phase:later': ['Due 2028 or later', 'Capacity Epoch expects from 2028 on: later buildings and phases. Some are already under construction; others have not started.']
+};
+function localBin(c) { const n = Number(c) || 0; return n === 0 ? 'none' : n < 10 ? 'low' : n < 30 ? 'mid' : 'high'; }
+function styleFor(r, mode) {
+  const key = mode === 'tier' ? r.tier : mode === 'incentive' ? r.incentive_status : mode === 'rating' ? r.bhfs_rating : localBin(r.local_count);
+  return SCALES[mode][key] || [BASE, 1, false];
+}
+function tipLine(r) {
+  if (DCM.mode === 'incentive') return 'Tax incentive: ' + r.incentive_status;
+  if (DCM.mode === 'rating') return 'Brownstein: ' + r.bhfs_rating;
+  if (DCM.mode === 'local') return r.local_count + ' local restrictions tracked';
+  return r.tier_label;
+}
+function selectedRow() {
+  const d = dash.data('states');
+  if (d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length) return null;
+  return d.data.find((r) => r.abbr === DCM.sel) || d.data[0];
+}
+const fmtDate = (s) => { const t = d3.utcParse('%Y-%m-%d')(s); return t ? d3.utcFormat('%b %-d, %Y')(t) : '—'; };
+const DETAIL = {
+  'd-name': (r) => r.state,
+  'd-statewide': (r) => r.statewide_detail,
+  'd-inc': (r) => r.incentive_status,
+  'd-incnote': (r) => r.incentive_note,
+  'd-rating': (r) => r.bhfs_rating,
+  'd-mor': (r) => r.bhfs_moratorium || '—',
+  'd-updated': (r) => (r.bhfs_updated ? fmtDate(r.bhfs_updated) : '—'),
+  'd-take': (r) => r.bhfs_take,
+  'd-localn': (r) => String(r.local_count),
+  'd-local': (r) => r.local_detail
+};
+const DRAWINGS = ['map', 'rows', 'd-tier', 'd-also', 'd-sources', 'd-sites', 'site-rows', 'state-phases', 'tab-label', 'o-panel'].concat(Object.keys(DETAIL));
+
+// Side panel: show the selected state or the selected owner (attributes only; content is drawn)
+function syncPanel() {
+  document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.getAttribute('data-panel') !== DCM.panel; });
+  document.querySelectorAll('.dcm-tab').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === DCM.panel)));
+}
+function setOwner(owner) {
+  DCM.owner = owner || '';
+  DCM.panel = DCM.owner ? 'owner' : 'state';
+  DCM.site = null;
+  syncPanel();
+  // Calculations read DCM.owner, so recompute them; without the loader's refresh, redraw what we can
+  if (dash.refresh) dash.refresh();
+  else ['owner-options', 'owner-note', 'owner-cards', 'site-count', 'count', 'companies', 'years'].concat(DRAWINGS).forEach((n) => dash.draw(n));
+}
+// A single site: outline its state, ring its circle, mark its tracker row; the panel stays on what it shows
+function selectSite(site, abbr, scroll) {
+  DCM.site = DCM.site === site ? null : site;
+  if (abbr) DCM.sel = abbr;
+  DRAWINGS.forEach((n) => dash.draw(n));
+  if (scroll) {
+    const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    document.querySelectorAll('#map').forEach((el) => el.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'nearest'}));
+  }
+}
+function hotSite(site, on) {
+  document.querySelectorAll('#tile-map g[data-site]').forEach((g) => { if (g.getAttribute('data-site') === site) g.classList.toggle('is-hot', on); });
+}
+
+function selectState(abbr, scroll, refocus) {
+  DCM.sel = abbr;
+  DCM.site = null;
+  DCM.panel = 'state';
+  syncPanel();
+  DCM.refocus = !!refocus;
+  DRAWINGS.forEach((n) => dash.draw(n));
+  if (scroll) {
+    const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    document.querySelectorAll('#state').forEach((el) => el.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'nearest'}));
+  }
+}
+
+dash.calc('tier_counts', {
+  inputs: ['states'],
+  title: 'States in each group',
+  description: 'How many of the 50 states and DC fall in each statewide-action group, and which ones.',
+  fn: (states) => {
+    const rows = ['pause', 'conditions', 'cost', 'incentives', 'none'].map((tier) => {
+      const inGroup = states.filter((s) => s.tier === tier);
+      return {tier, n: inGroup.length, states: inGroup.map((s) => s.abbr).join(', ')};
+    });
+    // States in a stronger group that also cut their tax incentive (shown with stripes)
+    const also = states.filter(alsoCut).sort((a, b) => d3.ascending(a.abbr, b.abbr));
+    rows.push({tier: 'also', n: also.length, states: also.map((s) => s.abbr).join(', ')});
+    return rows;
+  }
+});
+dash.calc('incentive_counts', {
+  inputs: ['states'],
+  title: 'States by tax incentive status',
+  description: 'How many states still offer a data center tax incentive to new projects, and how many have trimmed, paused, repealed or never offered one.',
+  fn: (states) => ['Available', 'Trimmed or conditioned', 'Paused', 'Repealed', 'None'].map((status) => ({
+    status,
+    n: states.filter((s) => s.incentive_status === status).length
+  }))
+});
+dash.calc('rating_counts', {
+  inputs: ['states'],
+  title: 'States per Brownstein rating',
+  description: "How many states Brownstein rates Unfriendly, Neutral or Friendly (DC isn't covered).",
+  fn: (states) => ['Unfriendly', 'Neutral', 'Friendly', 'Not covered'].map((rating) => ({rating, n: states.filter((s) => s.bhfs_rating === rating).length}))
+});
+dash.calc('local_bins', {
+  inputs: ['states'],
+  title: 'States by number of local restrictions',
+  description: "States grouped by ElectricChoice's count: none, 1 to 9, 10 to 29, 30 or more.",
+  fn: (states) => [['none', 0, 0], ['low', 1, 9], ['mid', 10, 29], ['high', 30, 1e9]].map(([bin, lo, hi]) => ({
+    bin,
+    n: states.filter((s) => { const c = Number(s.local_count) || 0; return c >= lo && c <= hi; }).length
+  }))
+});
+
+// Epoch sites joined to their host state's restrictions
+dash.calc('sites_all', {
+  inputs: ['epoch_sites', 'states'],
+  title: 'Epoch sites with their state restrictions (all owners)',
+  description: "Each Epoch-tracked AI data center with its host state's statewide action and incentive status, and the capacity still to come (MW). Ignores the owner filter.",
+  fn: (sites, states) => {
+    const byAbbr = new Map(states.map((s) => [s.abbr, s]));
+    return sites.map((s) => {
+      const us = s.country === 'United States';
+      const st = us ? byAbbr.get(s.state) : null;
+      const now = Math.round(Number(s.power_now_mw) || 0);
+      const future = Math.round(Number(s.future_mw) || 0);
+      // Power expected by the end of 2027 (from Epoch's dated milestones); without it, use the final milestone date
+      const raw27 = s.power_2027_mw;
+      let p27 = raw27 === '' || raw27 === null || raw27 === undefined ? NaN : Number(raw27);
+      if (!Number.isFinite(p27)) p27 = s.planned_by && s.planned_by <= NEAR_END ? now + future : now;
+      p27 = Math.min(Math.max(Math.round(p27), now), now + future);
+      return {
+        site: s.site, owner: s.owner, customers: s.customers, city: s.city, state: s.state, country: s.country, us,
+        tier: st ? st.tier : (us ? 'none' : 'outside'),
+        tier_label: st ? st.tier_label : (us ? 'Unknown state' : 'Outside the US'),
+        incentive_status: st ? st.incentive_status : '',
+        power_now: now, future, planned: now + future, soon: p27 - now, later: now + future - p27, planned_by: s.planned_by, stage: s.stage,
+        local_scope: s.local_scope, local_note: s.local_note, local_source: s.local_source,
+        it_planned: s.it_planned_mw, rep_it: s.rep_it_mw, rep_gross: s.rep_gross_mw, rep_basis: s.rep_basis, rep_note: s.rep_note,
+        project: s.project, status_now: s.status_now, status_planned: s.status_planned, location_note: s.location_note,
+        lat: s.lat === '' ? NaN : Number(s.lat), lon: s.lon === '' ? NaN : Number(s.lon)
+      };
+    });
+  }
+});
+// Owner filter: everything built on sites_joined (map circles, charts, site lists) follows it
+dash.calc('sites_joined', {
+  inputs: ['sites_all'],
+  title: 'Epoch sites with their state restrictions',
+  description: 'The sites above, limited to the owner picked in the Owner filter (all owners when none is picked).',
+  fn: (all) => all.filter((s) => !DCM.owner || s.owner === DCM.owner)
+});
+// One summary per owner of US sites, for the owner cards and the owner panel (ignores the owner filter)
+dash.calc('owner_summary', {
+  inputs: ['sites_all'],
+  title: 'AI data center capacity by owner',
+  description: 'For each owner of Epoch-tracked US sites: sites, MW live now, due by end of 2027, due 2028 or later, and MW still to come in each statewide-action group.',
+  fn: (all) => {
+    const m = new Map();
+    all.filter((s) => s.us).forEach((s) => {
+      const r = m.get(s.owner) || Object.assign({owner: s.owner, sites: 0, live: 0, soon: 0, later: 0, building: 0, local: 0, states: new Set()}, Object.fromEntries(TIER_IDS.map((t) => [t, 0])));
+      r.sites += 1; r.live += s.power_now; r.soon += s.soon; r.later += s.later;
+      if (s.future > 0) r.building += 1;
+      if (s.local_note) r.local += 1;
+      r[TIER_IDS.includes(s.tier) ? s.tier : 'none'] += s.future;
+      r.states.add(s.state);
+      m.set(s.owner, r);
+    });
+    return [...m.values()].map((r) => {
+      const future = r.soon + r.later;
+      return Object.assign(r, {states: [...r.states].sort().join(', '), future, planned: r.live + future,
+        planned_gw: Math.round((r.live + future) / 100) / 10, pause_pct: future ? Math.round((100 * r.pause) / future) : 0,
+        restricted_pct: future ? Math.round((100 * (r.pause + r.conditions + r.cost + r.incentives)) / future) : 0});
+    }).sort((a, b) => (a.owner === 'Not named') - (b.owner === 'Not named') || (b.planned - a.planned));
+  }
+});
+dash.calc('exposure_tiers', {
+  inputs: ['sites_joined'],
+  title: 'Capacity still to come, by host-state restriction',
+  description: 'GW still to come at US sites in each statewide-action group, its share of the total, and the states involved.',
+  fn: (sitesJoined) => {
+    const us = sitesJoined.filter((s) => s.us && s.future > 0);
+    const total = us.reduce((a, s) => a + s.future, 0);
+    const row = (tier, list) => {
+      const mw = list.reduce((a, s) => a + s.future, 0);
+      return {tier, future_gw: Math.round(mw / 100) / 10, share_pct: total ? Math.round((100 * mw) / total) : 0, sites: list.length, states: [...new Set(list.map((s) => s.state))].join(', ')};
+    };
+    return ['pause', 'conditions', 'cost', 'incentives', 'none'].map((t) => row(t, us.filter((s) => s.tier === t)))
+      .concat([row('restricted', us.filter((s) => ['conditions', 'cost', 'incentives'].includes(s.tier))), row('all', us)]);
+  }
+});
+dash.calc('company_exposure', {
+  inputs: ['sites_joined'],
+  title: 'Capacity still to come, by company',
+  description: 'MW still to come at US sites per owner and per customer, split by the host state\'s statewide action. A site counts in full for each customer.',
+  fn: (sitesJoined) => {
+    const tiers = ['pause', 'conditions', 'cost', 'incentives', 'none'];
+    const out = [];
+    ['owner', 'customer'].forEach((role) => {
+      const byName = new Map();
+      sitesJoined.filter((s) => s.us && s.future > 0).forEach((s) => {
+        const names = role === 'owner' ? [s.owner] : String(s.customers).split(',').map((x) => x.trim()).filter(Boolean);
+        names.forEach((company) => {
+          if (!byName.has(company)) byName.set(company, Object.assign({role, company, total: 0, sites: 0, site_list: ''}, Object.fromEntries(tiers.map((t) => [t, 0]))));
+          const r = byName.get(company);
+          r[tiers.includes(s.tier) ? s.tier : 'none'] += s.future;
+          r.total += s.future;
+          r.sites += 1;
+          r.site_list = r.site_list ? r.site_list + '; ' + s.site : s.site;
+        });
+      });
+      byName.forEach((r) => { r.total_gw = Math.round(r.total / 100) / 10; out.push(r); });
+    });
+    return out;
+  }
+});
+dash.calc('year_exposure', {
+  inputs: ['sites_joined'],
+  title: 'Capacity still to come, by year due',
+  description: 'MW still to come at US sites grouped by the year of each site\'s last planned milestone, split by statewide action.',
+  fn: (sitesJoined) => {
+    const tiers = ['pause', 'conditions', 'cost', 'incentives', 'none'];
+    const byYear = new Map();
+    sitesJoined.filter((s) => s.us && s.future > 0).forEach((s) => {
+      const year = String(s.planned_by).slice(0, 4);
+      if (!byYear.has(year)) byYear.set(year, Object.assign({year, total: 0}, Object.fromEntries(tiers.map((t) => [t, 0]))));
+      const r = byYear.get(year);
+      r[tiers.includes(s.tier) ? s.tier : 'none'] += s.future;
+      r.total += s.future;
+    });
+    return [...byYear.values()].sort((a, b) => a.year.localeCompare(b.year)).map((r) => Object.assign(r, {total_gw: Math.round(r.total / 100) / 10}));
+  }
+});
+dash.calc('state_future', {
+  inputs: ['sites_joined'],
+  title: 'Capacity still to come, by state',
+  description: 'MW still to come and number of sites at Epoch-tracked US data centers in each state.',
+  fn: (sitesJoined) => {
+    const byState = new Map();
+    sitesJoined.filter((s) => s.us && s.future > 0).forEach((s) => {
+      const r = byState.get(s.state) || {abbr: s.state, future: 0, sites: 0};
+      r.future += s.future;
+      r.sites += 1;
+      byState.set(s.state, r);
+    });
+    return [...byState.values()];
+  }
+});
+dash.calc('state_phases', {
+  inputs: ['sites_joined', 'states'],
+  title: 'AI data center capacity by state: live, due by end of 2027, due later',
+  description: "For each state with Epoch-tracked AI data centers: MW live now, MW due by the end of 2027 and MW due in 2028 or later, with the state's statewide action.",
+  fn: (sitesJoined, states) => {
+    const byAbbr = new Map(states.map((s) => [s.abbr, s]));
+    const m = new Map();
+    sitesJoined.filter((s) => s.us).forEach((s) => {
+      const st = byAbbr.get(s.state);
+      const r = m.get(s.state) || {abbr: s.state, state: st ? st.state : s.state, tier: s.tier, tier_label: s.tier_label,
+        incentive_status: s.incentive_status, also: alsoCut(st), live: 0, soon: 0, later: 0, sites: 0};
+      r.live += s.power_now;
+      r.soon += s.soon;
+      r.later += s.later;
+      r.sites += 1;
+      m.set(s.state, r);
+    });
+    return [...m.values()].map((r) => Object.assign(r, {total: r.live + r.soon + r.later, total_gw: Math.round((r.live + r.soon + r.later) / 100) / 10}));
+  }
+});
+dash.calc('phase_totals', {
+  inputs: ['state_phases'],
+  title: 'US AI data center capacity by phase',
+  description: 'GW live now, due by the end of 2027 and due in 2028 or later across Epoch-tracked US sites.',
+  fn: (rows) => PHASES.map(([phase]) => ({phase, gw: (d3.sum(rows, (r) => r[phase]) / 1000).toFixed(1)}))
+});
+
+// Legend swatches and controls (styles, values and listeners only)
+document.querySelectorAll('[data-sw]').forEach((el) => {
+  if (el.getAttribute('data-sw') === 'stripes') { el.style.background = STRIPES; return; }
+  const parts = el.getAttribute('data-sw').split(':');
+  const s = SCALES[parts[0]] && SCALES[parts[0]][parts[1]];
+  if (!s) return;
+  el.style.background = s[0];
+  el.style.opacity = s[1] < 1 ? String(Math.max(s[1], 0.2)) : '1';
+  if (s[3]) el.style.borderStyle = 'dashed';
+});
+document.querySelectorAll('#dcm-mode').forEach((sel) => {
+  sel.value = DCM.mode;
+  sel.addEventListener('change', () => {
+    DCM.mode = sel.value;
+    DCM.hlMap = null;
+    syncHl();
+    document.querySelectorAll('[data-legend]').forEach((lg) => { lg.hidden = lg.getAttribute('data-legend') !== DCM.mode; });
+    dash.draw('map');
+  });
+});
+document.querySelectorAll('[data-legend]').forEach((lg) => { lg.hidden = lg.getAttribute('data-legend') !== DCM.mode; });
+document.querySelectorAll('#dcm-filter').forEach((sel) => {
+  sel.value = DCM.filter;
+  sel.addEventListener('change', () => { DCM.filter = sel.value; dash.draw('rows'); });
+});
+document.querySelectorAll('#dcm-rings').forEach((box) => {
+  box.checked = DCM.rings;
+  box.addEventListener('change', () => { DCM.rings = box.checked; dash.draw('map'); });
+});
+document.querySelectorAll('#dcm-role').forEach((sel) => {
+  sel.value = DCM.role;
+  sel.addEventListener('change', () => { DCM.role = sel.value; dash.draw('companies'); });
+});
+document.querySelectorAll('.dcm-owner').forEach((sel) => {
+  sel.addEventListener('change', () => setOwner(sel.value));
+});
+const redrawSites = () => ['site-rows', 'site-count'].forEach((n) => dash.draw(n));
+document.querySelectorAll('#dcm-sitefilter').forEach((sel) => {
+  sel.value = DCM.siteFilter;
+  sel.addEventListener('change', () => { DCM.siteFilter = sel.value; redrawSites(); });
+});
+document.querySelectorAll('#dcm-stage').forEach((sel) => {
+  sel.value = DCM.stage;
+  sel.addEventListener('change', () => { DCM.stage = sel.value; redrawSites(); });
+});
+document.querySelectorAll('#dcm-group').forEach((sel) => {
+  sel.value = DCM.group;
+  sel.addEventListener('change', () => { DCM.group = sel.value; DCM.collapsed = {}; redrawSites(); });
+});
+document.querySelectorAll('#dcm-sitesearch').forEach((inp) => {
+  inp.value = DCM.q;
+  inp.addEventListener('input', () => { DCM.q = inp.value; redrawSites(); });
+});
+document.querySelectorAll('.dcm-tab').forEach((b) => {
+  b.addEventListener('click', () => { DCM.panel = b.getAttribute('data-tab'); syncPanel(); dash.draw('o-panel'); });
+});
+syncPanel();
+
+// Clickable legends: highlight one group on the map or in the capacity charts
+const HL_FIELD = {map: 'hlMap', cap: 'hlCap', phase: 'hlPhase'};
+const HL_DRAWS = {map: ['map'], cap: ['companies', 'years', 'state-phases'], phase: ['state-phases']};
+function syncHl() {
+  document.querySelectorAll('[data-hl]').forEach((el) => {
+    const cur = DCM[HL_FIELD[el.getAttribute('data-hl')]];
+    const on = cur === el.getAttribute('data-def');
+    el.classList.toggle('is-on', on);
+    el.classList.toggle('is-off', !!cur && !on);
+    el.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelectorAll('[data-hl-clear]').forEach((btn) => { btn.hidden = !DCM[HL_FIELD[btn.getAttribute('data-hl-clear')]]; });
+}
+function setHl(group, key) {
+  DCM[HL_FIELD[group]] = key;
+  syncHl();
+  HL_DRAWS[group].forEach((n) => dash.draw(n));
+}
+document.addEventListener('click', (e) => {
+  const item = e.target.closest ? e.target.closest('[data-hl]') : null;
+  if (item) {
+    const group = item.getAttribute('data-hl');
+    const key = item.getAttribute('data-def');
+    setHl(group, DCM[HL_FIELD[group]] === key ? null : key);
+    return;
+  }
+  const clear = e.target.closest ? e.target.closest('[data-hl-clear]') : null;
+  if (clear) setHl(clear.getAttribute('data-hl-clear'), null);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const item = e.target.closest ? e.target.closest('[data-hl]') : null;
+  if (!item) return;
+  e.preventDefault();
+  item.click();
+});
+syncHl();
+
+// Definition tooltips: pointing (mouse/pen), tapping or keyboard focus on any [data-def] label
+let defEl = null;
+function showDef(target) {
+  defEl = target;
+  const b = target.getBoundingClientRect();
+  DCM.def = {key: target.getAttribute('data-def'), left: b.left, top: b.top, bottom: b.bottom};
+  dash.draw('deftip');
+}
+function hideDef() { defEl = null; if (DCM.def) { DCM.def = null; dash.draw('deftip'); } }
+const defTarget = (e) => (e.target && e.target.closest ? e.target.closest('[data-def]') : null);
+document.addEventListener('pointerover', (e) => { const t = defTarget(e); if (t && e.pointerType !== 'touch') showDef(t); });
+document.addEventListener('pointerout', (e) => {
+  const t = defTarget(e);
+  if (t && t === defEl && e.pointerType !== 'touch' && !t.contains(e.relatedTarget) && document.activeElement !== t) hideDef();
+});
+document.addEventListener('focusin', (e) => { const t = defTarget(e); if (t) showDef(t); else hideDef(); });
+document.addEventListener('focusout', (e) => { const t = defTarget(e); if (t && t === defEl && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-def]'))) hideDef(); });
+document.addEventListener('click', (e) => { const t = defTarget(e); if (t) showDef(t); else hideDef(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideDef(); });
+// On scroll, keep the tooltip on its label; close it once the label leaves the screen
+window.addEventListener('scroll', () => {
+  if (!defEl) return;
+  const b = defEl.getBoundingClientRect();
+  if (!defEl.isConnected || b.bottom < 0 || b.top > window.innerHeight) hideDef(); else showDef(defEl);
+}, {passive: true, capture: true});
+dash.draw('deftip', (el) => {
+  const cur = DCM.def;
+  const def = cur && DEFS[cur.key];
+  if (!def) { el.hidden = true; el.replaceChildren(); return; }
+  const title = document.createElement('strong');
+  title.textContent = def[0];
+  const body = document.createElement('span');
+  body.textContent = def[1];
+  el.replaceChildren(title, body);
+  el.hidden = false;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const left = Math.max(8, Math.min(cur.left, vw - w - 8));
+  let top = cur.bottom + 6;
+  if (top + h > vh - 8 && cur.top - h - 6 >= 8) top = cur.top - h - 6;
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+});
+
+// Small numbers and lists that come from a calc
+dash.draw('count', (el) => {
+  const src = el.getAttribute('data-source');
+  const field = el.getAttribute('data-field');
+  const where = (el.getAttribute('data-where') || '').split('=');
+  const d = dash.data(src);
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+  const row = d.data.find((r) => String(r[where[0]]) === where[1]);
+  el.textContent = row ? String(row[field]) : '—';
+});
+
+// Map: states colored by the chosen view, AI data centers as circles
+const MW_R = 0.46; // circle radius per sqrt(MW), in map units (975 x 610 viewport)
+const PROJ = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
+dash.draw('map', (el) => {
+  const d = dash.data('states');
+  const geo = window.DCM_US;
+  if (d.status !== 'ok' || !geo) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.textContent = d.status === 'error' ? 'Failed to load' : '—';
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const byAbbr = new Map(d.data.map((r) => [r.abbr, r]));
+  const W = el.clientWidth || 640;
+  const k = W / geo.width;
+  const H = Math.round(geo.height * k);
+  const svg = d3.select(el).append('svg')
+    .attr('viewBox', `0 0 ${geo.width} ${geo.height}`)
+    .attr('width', W).attr('height', H)
+    .attr('role', 'group')
+    .attr('aria-label', `Map of the 50 states and DC colored by ${MODE_NAME[DCM.mode]}${DCM.rings ? ', with AI data centers as circles' : ''}`);
+  const tip = d3.select(el).append('div').attr('class', 'dcm-tip').attr('hidden', '');
+  const zoomG = svg.append('g'); // everything that zooms and pans
+  const place = (event) => {
+    const p = d3.pointer(event, el);
+    const node = tip.node();
+    const left = Math.max(0, Math.min(p[0] + 12, el.clientWidth - node.offsetWidth));
+    const top = p[1] + 12 + node.offsetHeight > el.clientHeight ? p[1] - node.offsetHeight - 8 : p[1] + 12;
+    tip.style('left', left + 'px').style('top', Math.max(0, top) + 'px');
+  };
+  const placeAt = (mx, my) => {
+    const node = tip.node();
+    const t = d3.zoomTransform(svg.node());
+    const x = t.applyX(mx), y = t.applyY(my);
+    tip.style('left', Math.max(0, Math.min(x * k + 12, el.clientWidth - node.offsetWidth)) + 'px').style('top', Math.max(0, y * k + 12) + 'px');
+  };
+  const show = (lines) => {
+    tip.selectAll('*').remove();
+    tip.attr('hidden', null);
+    tip.append('strong').text(lines[0]);
+    lines.slice(1).filter(Boolean).forEach((l) => tip.append('span').text(l));
+  };
+  const sf = DCM.rings ? dash.data('state_future') : null;
+  const futureBy = new Map(sf && sf.status === 'ok' && Array.isArray(sf.data) ? sf.data.map((f) => [f.abbr, f]) : []);
+  const stateLines = (s) => {
+    const r = byAbbr.get(s.abbr);
+    const f = futureBy.get(s.abbr);
+    return [r.state, tipLine(r), DCM.mode === 'tier' && alsoCut(r) ? 'Also: tax incentive ' + r.incentive_status.toLowerCase() : '',
+      DCM.mode === 'tier' ? 'Brownstein: ' + r.bhfs_rating : r.tier_label,
+      f ? `${fmtMW(f.future)} MW still to come at ${f.sites} Epoch site${f.sites === 1 ? '' : 's'}` : ''];
+  };
+
+  // States
+  const shapes = geo.states.filter((s) => byAbbr.has(s.abbr));
+  const stateSel = zoomG.append('g').selectAll('path').data(shapes.filter((s) => s.abbr !== 'DC'), (s) => s.abbr).join('path')
+    .attr('class', 'dcm-state')
+    .attr('d', (s) => s.d);
+  // DC is too small to see, so it gets a marker
+  const dc = shapes.find((s) => s.abbr === 'DC');
+  const dcG = dc ? zoomG.append('g') : null;
+  const dcSel = dcG ? dcG.append('circle').datum(dc).attr('class', 'dcm-state').attr('cx', 14).attr('cy', 8).attr('r', 5) : null;
+  const all = dcSel ? [stateSel, dcSel] : [stateSel];
+  // Legend highlight: matching states keep their color and get an outline; the rest fade to gray
+  const hlKey = DCM.hlMap && DCM.hlMap.split(':')[0] === DCM.mode ? DCM.hlMap : null;
+  const keyFor = (r) => (DCM.mode === 'tier' ? 'tier:' + r.tier : DCM.mode === 'incentive' ? 'incentive:' + r.incentive_status : DCM.mode === 'rating' ? 'rating:' + r.bhfs_rating : 'local:' + localBin(r.local_count));
+  const lit = (r) => !hlKey || (!!r && (hlKey === 'tier:also' ? alsoCut(r) : keyFor(r) === hlKey));
+  all.forEach((sel) => sel
+    .attr('tabindex', 0)
+    .attr('role', 'button')
+    .attr('aria-pressed', (s) => String(s.abbr === DCM.sel))
+    .attr('aria-label', (s) => `${byAbbr.get(s.abbr).state}: ${tipLine(byAbbr.get(s.abbr))}${DCM.mode === 'tier' && alsoCut(byAbbr.get(s.abbr)) ? ', also cut its tax incentive' : ''}`)
+    .attr('stroke', (s) => (hlKey && lit(byAbbr.get(s.abbr)) ? 'var(--color-fg)' : styleFor(byAbbr.get(s.abbr), DCM.mode)[3] ? 'var(--color-fg-muted)' : 'var(--color-panel)'))
+    .attr('stroke-width', (s) => (hlKey && lit(byAbbr.get(s.abbr)) ? 1.3 : 0.8))
+    .attr('stroke-dasharray', (s) => (styleFor(byAbbr.get(s.abbr), DCM.mode)[3] ? '3 2' : null))
+    .attr('vector-effect', 'non-scaling-stroke')
+    .style('fill', (s) => (lit(byAbbr.get(s.abbr)) ? styleFor(byAbbr.get(s.abbr), DCM.mode)[0] : BASE))
+    .style('fill-opacity', (s) => (lit(byAbbr.get(s.abbr)) ? styleFor(byAbbr.get(s.abbr), DCM.mode)[1] : 0.4))
+    .on('pointerenter pointermove', (event, s) => { show(stateLines(s)); place(event); })
+    .on('pointerleave blur', () => tip.attr('hidden', ''))
+    .on('focus', (event, s) => { show(stateLines(s)); placeAt(s.cx, s.cy); })
+    .on('click', (event, s) => selectState(s.abbr, false, false))
+    .on('keydown', (event, s) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectState(s.abbr, false, true); } }));
+  // Stripes in the incentive color over states that also cut their tax incentive (statewide-action view)
+  const alsoShapes = DCM.mode === 'tier' ? shapes.filter((s) => s.abbr !== 'DC' && alsoCut(byAbbr.get(s.abbr)) && lit(byAbbr.get(s.abbr))) : [];
+  // Lit states drawn again on top so their outlines aren't covered by neighbors
+  if (hlKey) {
+    zoomG.append('g').style('pointer-events', 'none').selectAll('path').data(shapes.filter((s) => s.abbr !== 'DC' && lit(byAbbr.get(s.abbr)))).join('path')
+      .attr('d', (s) => s.d).attr('fill', 'none').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.3).attr('vector-effect', 'non-scaling-stroke');
+  }
+  let stripePat = null;
+  if (alsoShapes.length) {
+    stripePat = svg.insert('defs', ':first-child').append('pattern').attr('id', 'dcm-stripes')
+      .attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+    stripePat.append('rect').style('fill', C1);
+    zoomG.append('g').style('pointer-events', 'none').selectAll('path').data(alsoShapes).join('path')
+      .attr('d', (s) => s.d).attr('fill', 'url(#dcm-stripes)');
+  }
+  // Selected state's outline on top
+  const selShape = shapes.find((s) => s.abbr === DCM.sel);
+  if (selShape && selShape.abbr !== 'DC') {
+    zoomG.append('path').attr('d', selShape.d).attr('fill', 'none').attr('stroke', 'var(--color-fg)')
+      .attr('stroke-width', 2).attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+  } else if (dcSel && DCM.sel === 'DC') {
+    dcSel.attr('stroke', 'var(--color-fg)').attr('stroke-width', 2);
+  }
+
+  // AI data centers
+  let siteSel = null;
+  const sj = DCM.rings ? dash.data('sites_joined') : null;
+  if (sj && sj.status === 'ok' && Array.isArray(sj.data)) {
+    const sites = sj.data
+      .filter((s) => s.us && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+      .map((s) => ({s, xy: PROJ([s.lon, s.lat])}))
+      .filter((o) => o.xy)
+      .sort((a, b) => b.s.planned - a.s.planned);
+    const rad = (mw) => Math.sqrt(Math.max(0, mw)) * MW_R;
+    const g = zoomG.append('g').selectAll('g').data(sites, (o) => o.s.site).join('g')
+      .attr('data-site', (o) => o.s.site).classed('is-sel', (o) => o.s.site === DCM.site);
+    siteSel = g;
+    if (hlKey) g.style('opacity', (o) => (lit(byAbbr.get(o.s.state)) ? 1 : 0.15));
+    // A light halo under each ring and dot keeps them readable on dark state fills
+    const ringed = g.filter((o) => o.s.future > 0);
+    ringed.append('circle')
+      .attr('r', (o) => Math.max(1.5, rad(o.s.planned)))
+      .attr('fill', 'none').attr('stroke', 'var(--color-panel)').attr('stroke-width', 3.2).attr('stroke-opacity', 0.9)
+      .attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+    ringed.append('circle')
+      .attr('r', (o) => Math.max(1.5, rad(o.s.planned)))
+      .attr('fill', 'none').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2)
+      .attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+    g.filter((o) => o.s.power_now > 0).append('circle')
+      .attr('r', (o) => Math.max(1.5, rad(o.s.power_now)))
+      .attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.7)
+      .attr('stroke', 'var(--color-panel)').attr('stroke-width', 1.2)
+      .attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
+    // Highlight ring, shown for the selected site or the tracker row under the pointer
+    [['var(--color-panel)', 5.5], ['var(--color-fg)', 2.5]].forEach(([stroke, w]) => g.append('circle').attr('class', 'dcm-hot')
+      .attr('r', (o) => Math.max(6 / k, rad(Math.max(o.s.planned, o.s.power_now))) + 4 / k)
+      .attr('fill', 'none').attr('stroke', stroke).attr('stroke-width', w)
+      .attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none'));
+    g.filter((o) => o.s.site === DCM.site).raise();
+    g.append('circle')
+      .attr('r', (o) => Math.max(6 / k, rad(Math.max(o.s.planned, o.s.power_now))))
+      .attr('fill', 'transparent').style('cursor', 'pointer')
+      .on('pointerenter pointermove', (event, o) => {
+        const s = o.s;
+        show([s.site,
+          [s.owner !== 'Not named' ? s.owner : '', s.customers !== 'Not named' ? 'for ' + s.customers : ''].filter(Boolean).join(' · '),
+          s.future > 0 ? `${fmtMW(s.power_now)} MW now, ${fmtMW(s.planned)} MW planned by ${fmtMonth(s.planned_by)}` : `${fmtMW(s.power_now)} MW, built out`,
+          `${s.state}: ${s.tier_label}`,
+          s.local_note ? `${s.local_scope === 'Host' ? 'Local' : 'Nearby'}: ${s.local_note}` : '']);
+        place(event);
+      })
+      .on('pointerleave', () => tip.attr('hidden', ''))
+      .on('click', (event, o) => selectSite(o.s.site, o.s.state, false));
+
+    // Size key, drawn at the map's scale; items wrap onto a new row on narrow screens
+    const keySvg = d3.select(el).append('svg').attr('class', 'dcm-key').attr('width', W)
+      .attr('role', 'img').attr('aria-label', 'Circle size key: area shows power; filled part is power today, ring is planned');
+    const r1 = rad(1000) * k;
+    const rowH = Math.max(24, 2 * r1 + 8);
+    let x = 4, y = rowH / 2;
+    const item = (r, label, drawMark) => {
+      const t = keySvg.append('text').attr('dy', '0.35em').text(label);
+      const w = 2 * r + 6 + t.node().getComputedTextLength();
+      if (x > 4 && x + w > W) { x = 4; y += rowH; }
+      drawMark(x + r, y);
+      t.attr('x', x + 2 * r + 6).attr('y', y);
+      x += w + 18;
+    };
+    [[250, '250 MW'], [1000, '1 GW']].forEach(([mw, label]) => {
+      const r = rad(mw) * k;
+      item(r, label, (cx, cy) => keySvg.insert('circle', 'text').attr('cx', cx).attr('cy', cy).attr('r', r).attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.7));
+    });
+    item(r1, 'Filled: power today · Ring: planned', (cx, cy) => {
+      keySvg.insert('circle', 'text').attr('cx', cx).attr('cy', cy).attr('r', r1).attr('fill', 'none').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2);
+      keySvg.insert('circle', 'text').attr('cx', cx).attr('cy', cy).attr('r', rad(400) * k).attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.7);
+    });
+    keySvg.attr('height', Math.ceil(y + rowH / 2));
+  }
+
+  // Zoom and pan. Circles and the DC marker keep their on-screen size, so the size key stays true and crowded sites spread apart.
+  const ZMAX = 8;
+  const motion = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+  const ctl = d3.select(el).append('div').attr('class', 'dcm-zoom').style('top', `${H - 6}px`);
+  const zbtn = (label, name, fn) => ctl.append('button').attr('type', 'button').attr('aria-label', name).attr('title', name).text(label).on('click', fn);
+  const zin = zbtn('+', 'Zoom in', () => svg.transition().duration(motion()).call(zoom.scaleBy, 1.75));
+  const zout = zbtn('−', 'Zoom out', () => svg.transition().duration(motion()).call(zoom.scaleBy, 1 / 1.75));
+  const zreset = zbtn('↺', 'Reset zoom', () => svg.transition().duration(motion()).call(zoom.transform, d3.zoomIdentity));
+  const applyZoom = (t) => {
+    zoomG.attr('transform', t);
+    if (stripePat) {
+      const u = 1 / (k * t.k); // one screen pixel in map units
+      stripePat.attr('width', 6 * u).attr('height', 6 * u).select('rect').attr('width', 2.5 * u).attr('height', 6 * u);
+    }
+    if (siteSel) siteSel.attr('transform', (o) => `translate(${o.xy[0]},${o.xy[1]}) scale(${1 / t.k})`);
+    if (dcG) dcG.attr('transform', `translate(${dc.cx},${dc.cy}) scale(${1 / t.k})`);
+    const zoomed = t.k > 1.001;
+    zin.property('disabled', t.k >= ZMAX - 0.001);
+    zout.property('disabled', !zoomed);
+    zreset.attr('hidden', zoomed ? null : '');
+    svg.classed('is-zoomed', zoomed);
+  };
+  const zoom = d3.zoom()
+    .scaleExtent([1, ZMAX])
+    .extent([[0, 0], [geo.width, geo.height]])
+    .translateExtent([[0, 0], [geo.width, geo.height]])
+    .clickDistance(4)
+    // Page scrolling stays normal: the wheel zooms only with Ctrl/⌘ (a trackpad pinch sends Ctrl), and one finger or the mouse pans only once zoomed in
+    .filter((event) => {
+      const k0 = d3.zoomTransform(svg.node()).k;
+      if (event.type === 'wheel') return event.ctrlKey || event.metaKey;
+      if (event.type === 'touchstart') return event.touches.length > 1 || k0 > 1.001;
+      if (event.type === 'mousedown') return !event.button && k0 > 1.001;
+      return !event.button;
+    })
+    .wheelDelta((event) => {
+      const m = event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002;
+      const f = event.ctrlKey && Math.abs(event.deltaY) < 40 ? 10 : 1;
+      return Math.max(-0.5, Math.min(0.5, -event.deltaY * m * f));
+    })
+    .on('zoom', (event) => {
+      const t = event.transform;
+      DCM.zoom = {x: t.x, y: t.y, k: t.k};
+      if (event.sourceEvent) tip.attr('hidden', '');
+      applyZoom(t);
+    });
+  svg.call(zoom).on('dblclick.zoom', null);
+  const z0 = DCM.zoom;
+  svg.call(zoom.transform, z0 ? d3.zoomIdentity.translate(z0.x, z0.y).scale(z0.k) : d3.zoomIdentity);
+
+  if (DCM.refocus) {
+    DCM.refocus = false;
+    const target = (DCM.sel === 'DC' && dcSel ? dcSel : stateSel.filter((s) => s.abbr === DCM.sel)).node();
+    if (target) target.focus();
+  }
+});
+
+// Selected state's entry
+Object.keys(DETAIL).forEach((name) => {
+  dash.draw(name, (el) => {
+    const r = selectedRow();
+    if (!r) { el.textContent = '—'; return; }
+    el.setAttribute('data-where', 'abbr=' + r.abbr);
+    el.textContent = DETAIL[name](r) || '—';
+  });
+});
+dash.draw('d-tier', (el) => {
+  const r = selectedRow();
+  if (!r) { el.textContent = '—'; return; }
+  el.setAttribute('data-where', 'abbr=' + r.abbr);
+  const s = SCALES.tier[r.tier] || [BASE, 1, false];
+  const sw = document.createElement('span');
+  sw.className = 'dcm-sw';
+  sw.style.background = s[0];
+  sw.style.opacity = s[1] < 1 ? String(Math.max(s[1], 0.2)) : '1';
+  el.replaceChildren(sw, document.createTextNode(r.tier_label));
+  el.setAttribute('data-def', 'tier:' + r.tier);
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-describedby', 'dcm-deftip');
+});
+dash.draw('d-also', (el) => {
+  const r = selectedRow();
+  if (!alsoCut(r)) { el.hidden = true; el.replaceChildren(); el.removeAttribute('data-def'); el.removeAttribute('tabindex'); return; }
+  el.setAttribute('data-where', 'abbr=' + r.abbr);
+  const sw = document.createElement('span');
+  sw.className = 'dcm-sw';
+  sw.style.background = STRIPES;
+  el.replaceChildren(sw, document.createTextNode('Also: tax incentive ' + r.incentive_status.toLowerCase()));
+  el.setAttribute('data-def', 'incentive:' + r.incentive_status);
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-describedby', 'dcm-deftip');
+  el.hidden = false;
+});
+dash.draw('d-sources', (ul) => {
+  const r = selectedRow();
+  ul.replaceChildren();
+  if (!r) return;
+  ul.setAttribute('data-where', 'abbr=' + r.abbr);
+  String(r.sources || '').split('|').map((s) => s.trim()).filter((s) => /^https:\/\//.test(s)).forEach((u) => {
+    let host = u;
+    try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { host = u; }
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = u;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = host;
+    li.append(a);
+    ul.append(li);
+  });
+});
+
+// Epoch sites in the selected state
+dash.draw('d-sites', (ul) => {
+  const r = selectedRow();
+  const d = dash.data('sites_joined');
+  ul.replaceChildren();
+  if (!r || d.status !== 'ok' || !Array.isArray(d.data)) return;
+  const here = d.data.filter((s) => s.us && s.state === r.abbr).sort((a, b) => (b.future - a.future) || (b.power_now - a.power_now));
+  if (!here.length) {
+    const li = document.createElement('li');
+    li.textContent = 'None tracked by Epoch.';
+    ul.append(li);
+    return;
+  }
+  here.forEach((s) => {
+    const li = document.createElement('li');
+    const who = s.owner && s.owner !== 'Not named' ? ` (${s.owner})` : '';
+    li.textContent = s.future > 0
+      ? `${s.site}${who}: ${fmtMW(s.future)} MW still to come by ${fmtMonth(s.planned_by)}, ${fmtMW(s.power_now)} MW now`
+      : `${s.site}${who}: built out, ${fmtMW(s.power_now)} MW`;
+    ul.append(li);
+  });
+});
+
+// Shared tooltip for the capacity charts
+function chartTip(el) {
+  const tip = d3.select(el).append('div').attr('class', 'dcm-tip').attr('hidden', '');
+  return {
+    show(event, lines) {
+      tip.selectAll('*').remove();
+      tip.attr('hidden', null);
+      tip.append('strong').text(lines[0]);
+      lines.slice(1).forEach((l) => tip.append('span').text(l));
+      const p = d3.pointer(event, el);
+      const node = tip.node();
+      const left = Math.max(0, Math.min(p[0] + 12, el.clientWidth - node.offsetWidth));
+      const top = p[1] + 12 + node.offsetHeight > el.clientHeight ? p[1] - node.offsetHeight - 8 : p[1] + 12;
+      tip.style('left', left + 'px').style('top', Math.max(0, top) + 'px');
+    },
+    hide() { tip.attr('hidden', ''); }
+  };
+}
+function segStyle(sel, tier) {
+  const s = SCALES.tier[tier] || [BASE, 1, false];
+  const dim = DCM.hlCap && DCM.hlCap !== 'tier:' + tier;
+  sel.style('fill', s[0]).style('fill-opacity', dim ? s[1] * 0.15 : s[1]).style('stroke', tier === 'none' && !dim ? 'var(--color-border-line)' : null);
+}
+
+// Company bars: capacity still to come, stacked by statewide action
+dash.draw('companies', (el) => {
+  const d = dash.data('company_exposure');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.textContent = d.status === 'error' ? 'Failed to load' : '—';
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const role = DCM.role;
+  const rows = d.data.filter((r) => r.role === role)
+    .sort((a, b) => (b.pause - a.pause) || (b.total - a.total));
+  if (!rows.length) { el.textContent = 'No capacity still to come.'; return; }
+  const W = el.clientWidth || 600;
+  const barH = 20, step = 30;
+  const svg = d3.select(el).append('svg').attr('role', 'img')
+    .attr('aria-label', `Stacked bars of capacity still to come by ${role}, split by the host state's statewide action`);
+  // measure labels as drawn
+  const probe = svg.append('g');
+  const nameW = d3.max(rows, (r) => probe.append('text').text(r.company).node().getComputedTextLength()) || 60;
+  const endW = d3.max(rows, (r) => probe.append('text').attr('class', 'dcm-strong').text(`${r.total_gw} GW`).node().getComputedTextLength()) || 40;
+  probe.remove();
+  const left = Math.ceil(nameW) + 10, right = Math.ceil(endW) + 8;
+  const height = rows.length * step;
+  svg.attr('viewBox', `0 0 ${W} ${height}`).attr('width', W).attr('height', height);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).range([0, Math.max(40, W - left - right)]);
+  const tip = chartTip(el);
+  const g = svg.selectAll('g.bar').data(rows, (r) => r.company).join('g').attr('class', 'bar')
+    .attr('transform', (r, i) => `translate(0,${i * step})`);
+  // Owner bars pick that owner
+  if (role === 'owner') g.style('cursor', 'pointer').on('click', (event, r) => setOwner(DCM.owner === r.company ? '' : r.company));
+  g.append('text').attr('x', left - 8).attr('y', barH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.company);
+  g.each(function (r) {
+    let x0 = left;
+    const where = `role=${encWhere(role)}&company=${encWhere(r.company)}`;
+    TIER_IDS.forEach((t) => {
+      if (!r[t]) return;
+      const w = x(r[t]);
+      d3.select(this).append('rect').attr('class', 'dcm-seg')
+        .attr('x', x0).attr('y', 0).attr('width', Math.max(1, w)).attr('height', barH).attr('rx', 2)
+        .attr('data-source', 'company_exposure').attr('data-field', t).attr('data-where', where)
+        .call(segStyle, t)
+        .on('pointerenter pointermove', (event) => tip.show(event, [r.company, `${TIER_LABEL[t]}: ${fmtMW(r[t])} MW`, `${fmtMW(r.total)} MW in total at ${r.sites} site${r.sites === 1 ? '' : 's'}`]))
+        .on('pointerleave', () => tip.hide());
+      x0 += w;
+    });
+    d3.select(this).append('text').attr('class', 'dcm-strong')
+      .attr('x', x0 + 6).attr('y', barH / 2).attr('dy', '0.35em')
+      .attr('data-source', 'company_exposure').attr('data-field', 'total_gw').attr('data-where', where)
+      .text(`${r.total_gw} GW`);
+  });
+});
+
+// Year columns: capacity still to come by year due
+dash.draw('years', (el) => {
+  const d = dash.data('year_exposure');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.textContent = d.status === 'error' ? 'Failed to load' : '—';
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const rows = d.data;
+  if (!rows.length) { el.textContent = 'No capacity still to come.'; return; }
+  const W = el.clientWidth || 320;
+  const H = 240, top = 22, bottom = 24;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Stacked columns of capacity still to come by the year it is due, split by statewide action');
+  const xb = d3.scaleBand().domain(rows.map((r) => r.year)).range([0, W]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).range([H - bottom, top]);
+  const tip = chartTip(el);
+  rows.forEach((r) => {
+    let y0 = 0;
+    const where = `year=${encWhere(r.year)}`;
+    TIER_IDS.forEach((t) => {
+      if (!r[t]) return;
+      svg.append('rect').attr('class', 'dcm-seg')
+        .attr('x', xb(r.year)).attr('width', xb.bandwidth())
+        .attr('y', y(y0 + r[t])).attr('height', Math.max(1, y(y0) - y(y0 + r[t])))
+        .attr('data-source', 'year_exposure').attr('data-field', t).attr('data-where', where)
+        .call(segStyle, t)
+        .on('pointerenter pointermove', (event) => tip.show(event, [r.year, `${TIER_LABEL[t]}: ${fmtMW(r[t])} MW`, `${fmtMW(r.total)} MW due that year`]))
+        .on('pointerleave', () => tip.hide());
+      y0 += r[t];
+    });
+    svg.append('text').attr('class', 'dcm-strong').attr('x', xb(r.year) + xb.bandwidth() / 2).attr('y', y(r.total) - 6).attr('text-anchor', 'middle')
+      .attr('data-source', 'year_exposure').attr('data-field', 'total_gw').attr('data-where', where)
+      .text(`${r.total_gw} GW`);
+    svg.append('text').attr('x', xb(r.year) + xb.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle')
+      .attr('data-source', 'year_exposure').attr('data-field', 'year').attr('data-where', where).text(r.year);
+  });
+});
+
+// By-state bars: live now, due by end of 2027, due 2028 or later
+dash.draw('state-phases', (el) => {
+  const d = dash.data('state_phases');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.textContent = d.status === 'error' ? 'Failed to load' : '—';
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const allRows = d.data.slice().sort((a, b) => (b.total - a.total) || d3.ascending(a.state, b.state));
+  if (!allRows.length) { el.textContent = 'No Epoch-tracked US sites.'; return; }
+  const LIMIT = 12;
+  const rows = DCM.stateAll || DCM.hlCap ? allRows : allRows.slice(0, LIMIT); // a highlight shows every state
+  const W = el.clientWidth || 600;
+  const barH = 18, step = 26, sw = 12;
+  const svg = d3.select(el).append('svg').attr('role', 'group')
+    .attr('aria-label', 'Bars by state: AI data center capacity live now, due by the end of 2027 and due in 2028 or later');
+  const probe = svg.append('g');
+  const nameW = d3.max(rows, (r) => probe.append('text').text(r.state).node().getComputedTextLength()) || 60;
+  const endW = d3.max(rows, (r) => probe.append('text').attr('class', 'dcm-strong').text(fmtCap(r.total)).node().getComputedTextLength()) || 40;
+  probe.remove();
+  const left = Math.ceil(nameW) + sw + 16, right = Math.ceil(endW) + 8;
+  const height = rows.length * step;
+  svg.attr('viewBox', `0 0 ${W} ${height}`).attr('width', W).attr('height', height);
+  const x = d3.scaleLinear().domain([0, d3.max(allRows, (r) => r.total) || 1]).range([0, Math.max(40, W - left - right)]);
+  const pat = svg.append('defs').append('pattern').attr('id', 'dcm-stripes-sc').attr('patternUnits', 'userSpaceOnUse')
+    .attr('width', 5.5).attr('height', 5.5).attr('patternTransform', 'rotate(45)');
+  pat.append('rect').attr('width', 2.5).attr('height', 5.5).style('fill', C1);
+  const tip = chartTip(el);
+  const lines = (r) => [r.state, r.tier_label + (r.also ? ' + tax incentive ' + r.incentive_status.toLowerCase() : ''),
+    ...PHASES.map(([k, label]) => `${label}: ${fmtMW(r[k])} MW`), `${r.sites} Epoch site${r.sites === 1 ? '' : 's'}`];
+  const g = svg.selectAll('g.dcm-srow').data(rows, (r) => r.abbr).join('g').attr('class', 'dcm-srow')
+    .classed('is-sel', (r) => r.abbr === DCM.sel)
+    .attr('transform', (r, i) => `translate(0,${i * step})`)
+    .attr('tabindex', 0).attr('role', 'button')
+    .attr('aria-label', (r) => `${r.state}, ${r.tier_label}: ${PHASES.map(([k, label]) => `${label} ${fmtMW(r[k])} MW`).join(', ')}`)
+    .attr('data-source', 'state_phases').attr('data-where', (r) => `abbr=${encWhere(r.abbr)}`)
+    .style('opacity', (r) => (DCM.hlCap && DCM.hlCap !== 'tier:' + r.tier ? 0.25 : 1))
+    .on('click', (event, r) => selectState(r.abbr, true, false))
+    .on('keydown', (event, r) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectState(r.abbr, true, false); } })
+    .on('focus', (event, r) => { const b = event.currentTarget.getBoundingClientRect(); tip.show({clientX: b.left + left, clientY: b.top}, lines(r)); })
+    .on('blur', () => tip.hide());
+  g.append('rect').attr('x', 0).attr('y', -4).attr('width', W).attr('height', step).attr('fill', 'transparent');
+  g.append('text').attr('class', 'dcm-sname').attr('x', left - sw - 10).attr('y', barH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.state);
+  g.append('rect').attr('x', left - sw - 4).attr('y', (barH - sw) / 2).attr('width', sw).attr('height', sw).attr('rx', 3)
+    .style('fill', (r) => (SCALES.tier[r.tier] || [BASE])[0])
+    .style('fill-opacity', (r) => Math.max((SCALES.tier[r.tier] || [BASE, 1])[1], 0.2))
+    .style('stroke', 'var(--color-border-line)');
+  g.filter((r) => r.also).append('rect').attr('x', left - sw - 4).attr('y', (barH - sw) / 2).attr('width', sw).attr('height', sw).attr('rx', 3)
+    .attr('fill', 'url(#dcm-stripes-sc)').style('pointer-events', 'none');
+  g.each(function (r) {
+    let x0 = left;
+    PHASES.forEach(([k, label]) => {
+      if (!r[k]) return;
+      const w = x(r[k]);
+      const sc = SCALES.phase[k];
+      const dim = DCM.hlPhase && DCM.hlPhase !== 'phase:' + k;
+      d3.select(this).append('rect').attr('class', 'dcm-seg')
+        .attr('x', x0).attr('y', 0).attr('width', Math.max(1, w - (w > 3 ? 1 : 0))).attr('height', barH).attr('rx', 2)
+        .attr('data-source', 'state_phases').attr('data-field', k).attr('data-where', `abbr=${encWhere(r.abbr)}`)
+        .style('fill', sc[0]).style('fill-opacity', dim ? sc[1] * 0.25 : sc[1])
+        .on('pointerenter pointermove', (event) => tip.show(event, lines(r)))
+        .on('pointerleave', () => tip.hide());
+      x0 += w;
+    });
+    d3.select(this).append('text').attr('class', 'dcm-strong').attr('x', x0 + 6).attr('y', barH / 2).attr('dy', '0.35em')
+      .attr('data-source', 'state_phases').attr('data-field', 'total_gw').attr('data-where', `abbr=${encWhere(r.abbr)}`)
+      .text(fmtCap(r.total));
+  });
+  if (allRows.length > LIMIT && !DCM.hlCap) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dcm-more';
+    btn.textContent = DCM.stateAll ? `Show the top ${LIMIT}` : `Show all ${allRows.length} states`;
+    btn.addEventListener('click', () => { DCM.stateAll = !DCM.stateAll; dash.draw('state-phases'); });
+    el.append(btn);
+  }
+});
+
+// Site table
+// Owner filter: options are every owner of a US site in the spreadsheet (unfiltered), with its site count
+dash.draw('owner-options', (sel) => {
+  const d = dash.data('epoch_sites');
+  const counts = d3.rollup((d.status === 'ok' && Array.isArray(d.data) ? d.data : []).filter((s) => s.country === 'United States'), (v) => v.length, (s) => s.owner);
+  if (DCM.owner && !counts.has(DCM.owner)) counts.set(DCM.owner, 0);
+  const owners = [...counts.keys()].sort((a, b) => (a === 'Not named') - (b === 'Not named') || d3.ascending(a.toLowerCase(), b.toLowerCase()));
+  const opts = [['', 'All owners']].concat(owners.map((o) => [o, `${o} (${counts.get(o)})`]));
+  sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = DCM.owner;
+});
+dash.draw('owner-note', (el) => {
+  el.hidden = !DCM.owner;
+  el.textContent = DCM.owner ? `Showing ${DCM.owner} sites only: the map circles, the side panel, the site tracker and these charts follow the Owner filter. State colors and counts don't change.` : '';
+});
+// ---- Owner cards, owner panel and site tracker ----
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+// Stacked bar of live now / due by end of 2027 / due 2028 or later. The full bar is the row's own
+// full build, so the dark part reads as "share live"; absolute size is in the numbers beside it.
+const fullOf = (r) => (r.live || 0) + (r.soon || 0) + (r.later || 0);
+function phaseBar(r, cls) {
+  const bar = h('div', 'dcm-pbar' + (cls ? ' ' + cls : ''));
+  const max = fullOf(r);
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', `${fmtCap(r.live)} live now, ${fmtCap(r.soon)} due by end of 2027, ${fmtCap(r.later)} due 2028 or later`);
+  PHASES.forEach(([p]) => {
+    if (!r[p] || !max) return;
+    const seg = h('span');
+    seg.style.width = `${(100 * r[p]) / max}%`;
+    seg.style.background = SCALES.phase[p][0];
+    seg.style.opacity = String(SCALES.phase[p][1]);
+    bar.append(seg);
+  });
+  return bar;
+}
+const phaseOf = (s) => ({live: s.power_now, soon: s.soon, later: s.later});
+// "62% live" (or "Built out" / "0% live"); rounds so a sliver never reads as 0% or 100%
+function livePct(r) {
+  const full = fullOf(r);
+  if (!full) return '—';
+  if (r.live >= full) return 'All live';
+  const p = (100 * (r.live || 0)) / full;
+  return `${p > 0 && p < 1 ? '<1' : p > 99 ? '>99' : Math.round(p)}% live`;
+}
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+// "label value · label value", with values bold
+function statLine(parts, cls) {
+  const p = h('p', cls || 'dcm-ostat');
+  parts.filter(Boolean).forEach(([v, label], i) => {
+    if (i) p.append(' · ');
+    p.append(h('b', '', v), label ? ' ' + label : '');
+  });
+  return p;
+}
+
+dash.draw('tab-label', (el) => {
+  if (el.getAttribute('data-tab-of') === 'owner') { el.textContent = DCM.owner || 'none picked'; return; }
+  const r = selectedRow();
+  el.textContent = r ? r.state : '—';
+});
+
+dash.draw('owner-cards', (el) => {
+  const d = dash.data('owner_summary');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) {
+    el.classList.toggle('dash-skeleton', d.status === 'loading');
+    el.textContent = d.status === 'error' ? 'Failed to load' : '—';
+    return;
+  }
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const rows = d.data;
+  const TOP = 8;
+  const shown = DCM.ownersAll ? rows.slice() : rows.slice(0, TOP);
+  const picked = rows.find((r) => r.owner === DCM.owner);
+  if (picked && !shown.includes(picked)) shown.push(picked);
+  shown.forEach((r) => {
+    const b = h('button', 'dcm-ocard');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(r.owner === DCM.owner));
+    b.setAttribute('data-where', 'owner=' + encWhere(r.owner));
+    b.append(h('span', 'dcm-oname', r.owner));
+    const big = h('span', 'dcm-obig', `${r.planned_gw} GW`);
+    big.append(h('small', '', ' at full build'));
+    b.append(big, phaseBar(r));
+    b.append(h('span', 'dcm-osub', livePct(r) + ' of the full build'));
+    b.append(statLine([[fmtCap(r.live), 'live'], r.soon ? ['+' + fmtCap(r.soon), 'by 2027'] : null, r.later ? ['+' + fmtCap(r.later), '2028+'] : null], 'dcm-osub'));
+    const nSt = r.states.split(', ').length;
+    b.append(h('span', 'dcm-osub', `${plural(r.sites, 'site')} · ${nSt > 4 ? nSt + ' states' : r.states}`));
+    b.append(h('span', 'dcm-osub', r.future ? (r.pause_pct ? `${r.pause_pct}% of what's to come is in pause states` : 'None of what\'s to come is in pause states') : 'Built out'));
+    b.addEventListener('click', () => setOwner(DCM.owner === r.owner ? '' : r.owner));
+    el.append(b);
+  });
+  if (rows.length > TOP) {
+    const more = h('button', 'dcm-more', DCM.ownersAll ? 'Show fewer' : `Show all ${rows.length} owners`);
+    more.type = 'button';
+    more.addEventListener('click', () => { DCM.ownersAll = !DCM.ownersAll; dash.draw('owner-cards'); });
+    el.append(more);
+  }
+});
+
+dash.draw('o-panel', (el) => {
+  el.replaceChildren();
+  if (!DCM.owner) {
+    el.append(h('p', 'dcm-hint', 'Pick an owner from the cards above or an Owner menu to see its sites here.'));
+    return;
+  }
+  const d = dash.data('owner_summary');
+  const all = dash.data('sites_all');
+  if (d.status !== 'ok' || all.status !== 'ok') return;
+  const r = d.data.find((x) => x.owner === DCM.owner);
+  const sites = all.data.filter((s) => s.us && s.owner === DCM.owner).sort((a, b) => (b.planned - a.planned) || d3.ascending(a.site, b.site));
+  const sec = (title) => { const x = h('div', 'dcm-sec'); if (title) x.append(h('h3', '', title)); el.append(x); return x; };
+  const head = sec();
+  head.append(h('h2', 'dcm-dname', DCM.owner));
+  if (!r) { head.append(h('p', 'dcm-hint', 'No Epoch-tracked US sites for this owner.')); return; }
+  const badges = h('div', 'dcm-badges');
+  [plural(r.sites, 'US site'), r.building ? `${r.building} still building` : 'All built out', r.states].forEach((t) => badges.append(h('span', 'dcm-badge', t)));
+  head.append(badges);
+
+  // Company-wide figures the owner discloses, next to what Epoch tracks for it in the US
+  const cf = dash.data('company_figures');
+  const figs = cf.status === 'ok' && Array.isArray(cf.data) ? cf.data.filter((x) => x.owner === DCM.owner) : [];
+  // Headline = the latest "Total live power" row. Every row is then listed in sheet order with its
+  // row number, so each line can be matched to the Company figures sheet.
+  const live = figs.filter((x) => x.figure === 'Total live power').sort((a, b) => d3.descending(a.as_of, b.as_of) || a.row - b.row)[0];
+  const co = h('div', 'dcm-cofig');
+  co.append(h('h3', '', 'Company-reported total live power'));
+  if (live) {
+    const big = h('p', 'dcm-cobig', fmtCo(live.mw));
+    big.append(h('small', '', ` as of ${live.as_of ? fmtDate(live.as_of) : 'date not given'} · row ${live.row}`));
+    co.append(big);
+    co.append(h('p', 'dcm-ostat', [live.scope, live.basis].filter(Boolean).join(' · ')));
+  } else {
+    co.append(h('p', 'dcm-ostat', 'Not entered yet. Add a "Total live power" row for this owner on the Company figures sheet.'));
+  }
+  if (figs.length) {
+    const list = h('ol', 'dcm-corows');
+    list.setAttribute('aria-label', 'Company figures sheet rows for ' + DCM.owner);
+    figs.slice().sort((a, b) => a.row - b.row).forEach((x) => {
+      const li = h('li', x === live ? 'is-head' : '');
+      li.append(h('span', 'dcm-corow', 'Row ' + x.row));
+      const body = h('div');
+      const top = h('p', '');
+      top.append(h('b', '', x.figure), ' ', h('b', 'dcm-comw', fmtCo(x.mw)), ` · as of ${x.as_of ? fmtDate(x.as_of) : '—'}`);
+      if (x.source) {
+        const a = h('a', '', x.reported || 'Source');
+        a.href = x.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        top.append(' · ', a);
+      } else if (x.reported) top.append(' · ' + x.reported);
+      body.append(top);
+      if (x.note) body.append(h('p', 'dcm-mute', x.note));
+      li.append(body);
+      list.append(li);
+    });
+    co.append(list);
+  }
+  const vs = h('p', 'dcm-ostat dcm-covs');
+  vs.append('Epoch-tracked US AI sites: ', h('b', '', fmtCap(r.live)), ` live now (facility power${asOfText()})` + (live ? `, ${Math.round((100 * r.live) / live.mw)}% of the row ${live.row} figure. The company figure covers every site worldwide, so the gap is mostly sites Epoch doesn't track; bases can differ too.` : '.'));
+  co.append(vs);
+  el.append(co);
+
+  const cap = sec('Capacity');
+  cap.append(phaseBar(r, 'is-lg'));
+  cap.append(statLine([[fmtCap(r.live), 'live now'], [fmtCap(r.soon), 'due by end of 2027'], [fmtCap(r.later), 'due 2028 or later']]));
+
+  if (r.future) {
+    const ex = sec("Still to come, by host state's statewide action");
+    const bar = h('div', 'dcm-pbar is-lg');
+    TIER_IDS.forEach((t) => {
+      if (!r[t]) return;
+      const seg = h('span');
+      const st = SCALES.tier[t];
+      seg.style.width = `${(100 * r[t]) / r.future}%`;
+      seg.style.background = st[0];
+      seg.style.opacity = String(st[1]);
+      bar.append(seg);
+    });
+    ex.append(bar);
+    TIER_IDS.forEach((t) => {
+      if (!r[t]) return;
+      const states = [...new Set(sites.filter((s) => s.tier === t && s.future > 0).map((s) => s.state))].join(', ');
+      const p = h('p', 'dcm-ostat');
+      const sw = h('span', 'dcm-tsw');
+      sw.style.background = SCALES.tier[t][0];
+      sw.style.opacity = String(Math.max(SCALES.tier[t][1], 0.2));
+      p.append(sw, h('b', '', fmtCap(r[t])), ` ${TIER_LABEL[t]} (${states}), ${Math.round((100 * r[t]) / r.future)}%`);
+      ex.append(p);
+    });
+  }
+
+  const stages = d3.rollups(sites, (v) => v.length, (s) => s.stage || 'Stage not given');
+  sec('Stage').append(h('p', 'dcm-ostat', stages.map(([k, n]) => `${n} ${k.toLowerCase()}`).join(' · ')));
+
+  const loc = sites.filter((s) => s.local_note);
+  const ls = sec('Local actions at or near its sites');
+  if (!loc.length) ls.append(h('p', 'dcm-ostat', 'None matched to its sites.'));
+  else {
+    const ul = h('ul', 'dcm-sites');
+    loc.forEach((s) => ul.append(h('li', '', `${s.site} (${s.local_scope === 'Host' ? 'at the site' : 'nearby'}): ${s.local_note}`)));
+    ls.append(ul);
+  }
+
+  const list = sec('Sites');
+  const ul = h('ul', 'dcm-olist');
+  sites.forEach((s) => {
+    const li = h('li');
+    const b = h('button', s.site === DCM.site ? 'is-sel' : '');
+    b.type = 'button';
+    const top = h('span', 'dcm-otop');
+    top.append(h('b', '', s.site), h('span', 'dcm-mute', `${s.city ? s.city + ', ' : ''}${s.state}`));
+    b.append(top);
+    if (s.status_now) b.append(h('span', '', s.status_now));
+    b.append(h('span', 'dcm-mute', s.future > 0 ? `${fmtMW(s.power_now)} MW now → ${fmtMW(s.planned)} MW by ${fmtMonth(s.planned_by)} · ${s.tier_label}` : `${fmtMW(s.power_now)} MW, built out · ${s.tier_label}`));
+    if (repText(s)) b.append(h('span', 'dcm-mute', 'Company-reported: ' + repText(s)));
+    b.addEventListener('click', () => selectSite(s.site, s.state, false));
+    b.addEventListener('pointerenter', () => hotSite(s.site, true));
+    b.addEventListener('pointerleave', () => hotSite(s.site, false));
+    li.append(b);
+    ul.append(li);
+  });
+  list.append(ul);
+});
+
+// ", as of Nov 9, 2026" from the Settings sheet's Data as of date
+function asOfText() {
+  const d = dash.data('data_as_of');
+  const v = d.status === 'ok' && Array.isArray(d.data) && d.data[0] ? d.data[0].date : '';
+  return v ? `, as of ${fmtDate(v)}` : '';
+}
+// Company-reported power, e.g. "902 MW IT · 1,300 MW gross"
+function repText(s) {
+  const parts = [];
+  if (s.rep_it !== '' && s.rep_it !== undefined) parts.push(`${fmtMW(s.rep_it)} MW IT`);
+  if (s.rep_gross !== '' && s.rep_gross !== undefined) parts.push(`${fmtMW(s.rep_gross)} MW ${s.rep_basis === 'On-site generation' ? 'on-site generation' : 'gross'}`);
+  return parts.join(' · ');
+}
+// Tracker: the rows that pass the tracker's own filters (the owner filter is already in sites_joined)
+function trackerRows(data) {
+  const f = DCM.siteFilter;
+  const q = DCM.q.trim().toLowerCase();
+  return data.filter((s) => s.us
+    && (f === 'all' || (f === 'future' ? s.future > 0 : !!s.local_note))
+    && (!DCM.stage || s.stage === DCM.stage)
+    && (!q || [s.site, s.owner, s.customers, s.city, s.state, s.project, s.status_now].join(' ').toLowerCase().includes(q)));
+}
+dash.draw('site-count', (el) => {
+  const d = dash.data('sites_joined');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+  const rows = trackerRows(d.data);
+  const sum = (k) => d3.sum(rows, (s) => s[k]);
+  el.textContent = `${plural(rows.length, 'site')}${DCM.owner ? ' owned by ' + DCM.owner : ''}: ${fmtCap(sum('power_now'))} live now, ${fmtCap(sum('soon'))} due by end of 2027, ${fmtCap(sum('later'))} due 2028 or later.`;
+});
+dash.draw('site-rows', (tbody) => {
+  const d = dash.data('sites_joined');
+  const all = dash.data('sites_all');
+  tbody.replaceChildren();
+  if (d.status !== 'ok' || !Array.isArray(d.data) || all.status !== 'ok') return;
+  const rows = trackerRows(d.data);
+  const COLS = 11;
+  if (!rows.length) {
+    const tr = h('tr'); const td = h('td', 'dcm-mute', 'No sites match these filters.'); td.colSpan = COLS; tr.append(td); tbody.append(tr);
+    return;
+  }
+  const bySize = (a, b) => (b.future - a.future) || (b.power_now - a.power_now) || d3.ascending(a.site, b.site);
+  let groups;
+  if (DCM.group === 'owner') {
+    groups = d3.groups(rows, (s) => s.owner).map(([k, v]) => ({key: k, label: k, rows: v}))
+      .sort((a, b) => (a.key === 'Not named') - (b.key === 'Not named') || (d3.sum(b.rows, (s) => s.planned) - d3.sum(a.rows, (s) => s.planned)));
+  } else if (DCM.group === 'tier') {
+    groups = d3.groups(rows, (s) => s.tier).map(([k, v]) => ({key: k, label: TIER_LABEL[k] || 'Unknown state', rows: v}))
+      .sort((a, b) => (ORDER[a.key] ?? 9) - (ORDER[b.key] ?? 9));
+  } else {
+    groups = [{key: '', label: '', rows: rows.slice().sort((a, b) => ((ORDER[a.tier] ?? 9) - (ORDER[b.tier] ?? 9)) || bySize(a, b))}];
+  }
+  groups.forEach((g) => {
+    if (DCM.group !== 'owner') g.rows.sort((a, b) => (DCM.group ? 0 : (ORDER[a.tier] ?? 9) - (ORDER[b.tier] ?? 9)) || bySize(a, b));
+    else g.rows.sort(bySize);
+    const open = !DCM.collapsed[g.key];
+    if (DCM.group) {
+      const tr = h('tr', 'dcm-grp');
+      tr.tabIndex = 0;
+      tr.setAttribute('aria-expanded', String(open));
+      const td = h('td');
+      td.colSpan = COLS;
+      const live = d3.sum(g.rows, (s) => s.power_now), fut = d3.sum(g.rows, (s) => s.future);
+      const paused = d3.sum(g.rows.filter((s) => s.tier === 'pause'), (s) => s.future);
+      td.append(h('span', 'dcm-caret', open ? '▾' : '▸'), h('b', '', g.label),
+        `${plural(g.rows.length, 'site')} · ${fmtCap(live)} live · ${fmtCap(fut)} still to come` + (DCM.group === 'owner' && fut ? ` · ${Math.round((100 * paused) / fut)}% of it in pause states` : ''));
+      tr.append(td);
+      const toggle = () => { DCM.collapsed[g.key] = open; dash.draw('site-rows'); };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      tbody.append(tr);
+    }
+    if (!open) return;
+    g.rows.forEach((s) => {
+      const tr = h('tr', s.site === DCM.site ? 'is-sel' : '');
+      tr.tabIndex = 0;
+      tr.setAttribute('data-key', encWhere(s.site));
+      const cell = (cls, ...kids) => { const td = h('td', cls); td.append(...kids); tr.append(td); return td; };
+      const sub = [DCM.group !== 'owner' ? s.owner : '', s.city, s.customers !== 'Not named' ? 'for ' + s.customers : ''].filter(Boolean).join(' · ');
+      cell('dcm-nowrap', h('b', '', s.site), h('span', 'dcm-mute', sub));
+      const sw = h('span', 'dcm-tsw');
+      const st = SCALES.tier[s.tier] || [BASE, 1];
+      sw.style.background = st[0];
+      sw.style.opacity = String(Math.max(st[1], 0.2));
+      cell('dcm-nowrap', sw, s.state, h('span', 'dcm-mute', s.tier_label));
+      const stage = h('span', 'dcm-stage', s.stage || '—');
+      stage.setAttribute('data-stage', s.stage);
+      cell('', stage);
+      cell('dcm-wide', s.status_now || '—', s.future > 0 && s.status_planned ? h('span', 'dcm-mute', '→ ' + s.status_planned) : '');
+      const ph = phaseOf(s);
+      cell('dcm-nowrap', phaseBar(ph, 'is-sm'), h('span', 'dcm-mute', livePct(ph)));
+      cell('num', fmtMW(s.power_now));
+      cell('num', s.soon ? '+' + fmtMW(s.soon) : '—');
+      cell('num', fmtMW(s.planned), Number.isFinite(s.it_planned) && s.it_planned !== '' ? h('span', 'dcm-mute', `IT ${fmtMW(s.it_planned)}`) : '');
+      const rp = repText(s);
+      const rc = cell('dcm-nowrap', rp || '—');
+      if (rp && s.rep_note) rc.title = s.rep_note;
+      cell('dcm-nowrap', s.future > 0 ? fmtMonth(s.planned_by) : 'Built out');
+      cell('dcm-wide', s.local_note ? `${s.local_scope === 'Host' ? 'At the site' : 'Nearby'}: ${s.local_note}` : '—');
+      tr.addEventListener('click', () => selectSite(s.site, s.state, true));
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') selectSite(s.site, s.state, true); });
+      tr.addEventListener('pointerenter', () => hotSite(s.site, true));
+      tr.addEventListener('pointerleave', () => hotSite(s.site, false));
+      tbody.append(tr);
+    });
+  });
+});
+
+// Table
+dash.draw('rows', (tbody) => {
+  const d = dash.data('states');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { tbody.replaceChildren(); return; }
+  const rows = d.data
+    .filter((r) => !DCM.filter || r.tier === DCM.filter)
+    .slice()
+    .sort((a, b) => (ORDER[a.tier] - ORDER[b.tier]) || d3.ascending(a.state, b.state));
+  const tr = d3.select(tbody).selectAll('tr').data(rows, (r) => r.abbr).join('tr')
+    .attr('data-key', (r) => r.abbr)
+    .attr('tabindex', 0)
+    .classed('is-sel', (r) => r.abbr === DCM.sel)
+    .on('click', (event, r) => selectState(r.abbr, true, false))
+    .on('keydown', (event, r) => { if (event.key === 'Enter') selectState(r.abbr, true, false); });
+  tr.order();
+  tr.selectAll('td').data((r) => [
+    {v: r.state, c: 'dcm-nowrap'},
+    {v: r.tier_label, c: 'dcm-nowrap'},
+    {v: r.statewide_detail, c: 'dcm-wide'},
+    {v: r.incentive_status, c: 'dcm-nowrap'},
+    {v: r.bhfs_rating, c: 'dcm-nowrap'},
+    {v: String(r.local_count), c: 'num'},
+    {v: r.local_detail, c: 'dcm-wide'}
+  ]).join('td').attr('class', (c) => c.c).text((c) => c.v);
+});
+</script>

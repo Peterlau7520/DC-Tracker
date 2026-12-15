@@ -1,0 +1,52 @@
+Region,Zone,Access tier,State,GPU types listed,Likely site (from sites draft),Match basis,Match confidence
+US-EAST,US-EAST-01A,General,NY,GB200 NVL72; H200; H100; RTX PRO 6000,Unknown NY site,Blockfusion Niagara Falls lease only signed Sep 2026 so probably not this,None
+US-EAST,US-EAST-02A,General,NJ,GB200 NVL72; H200; H100; L40,LGA1 Weehawken,Oldest NJ region (US East = Weehawken in 2023-25 docs); older GPU mix,Medium
+US-EAST,US-EAST-02B,Dedicated,NJ,,LGA1 Weehawken (second zone)?,Same number as 02A,Low
+US-EAST,US-EAST-03A,Dedicated,PA,,TierPoint Allentown / Breinigsville,Only known PA site live (Lancaster still building),Low
+US-EAST,US-EAST-04A,General,VA,H200; H100; RTX PRO 6000; L40S; L40; GH200; A100,Chirisa Chester,Older GPU mix fits a 2023 site,Medium
+US-EAST,US-EAST-04B,Dedicated,VA,,Chirisa Chester (second zone) or Blue Owl / Chirisa JV phase 1,Same number as 04A,Low
+US-EAST,US-EAST-15A,General,VA,B200; RTX PRO 6000,Blue Owl / Chirisa JV phase 1?,Newer GPUs fit a 2025-26 delivery,Low
+US-EAST,RDU1A,Dedicated,VA,,Unknown,RDU code is Raleigh but docs say Virginia,None
+US-EAST,ATL2A,Dedicated,GA,,Flexential Douglasville?,Atlanta-area code,Low
+US-EAST,ATL4A,Dedicated,GA,,Unknown Atlanta-area site,,None
+US-EAST,US-EAST-05A,Dedicated,GA,,Core Scientific Dalton?,,Low
+US-EAST,US-EAST-09A,Dedicated,GA,,Unknown,,None
+US-EAST,US-EAST-12A,Dedicated,GA,,Core Scientific Dalton?,A/B pair fits a multi-building campus,Low
+US-EAST,US-EAST-12B,Dedicated,GA,,Core Scientific Dalton?,A/B pair fits a multi-building campus,Low
+US-EAST,US-EAST-06A,General,OH,H100; RTX PRO 6000,Unknown OH site,No CoreWeave Ohio lease found,None
+US-EAST,US-EAST-07A,Dedicated,OH,,Unknown OH site,Aggregator says Cleveland (unreliable),None
+US-EAST,US-EAST-08A,General,OH,GB200 NVL72; H200,Unknown OH site,,None
+US-EAST,US-EAST-10A,Dedicated,MA,,Unknown MA site,,None
+US-EAST,US-EAST-11A,Dedicated,NC,,Core Scientific Marble,Only known NC site,Medium
+US-EAST,US-EAST-13A,General,MI,GB200 NVL72; B300; B200; RTX PRO 6000,Unknown MI site,Switch has a Grand Rapids campus but no CoreWeave link found,None
+US-EAST,US-EAST-14A,General,NJ,RTX PRO 6000,Unknown NJ site (Kenilworth?),,Low
+US-EAST,US-EAST-17A,General,NJ,CPU only,Unknown NJ site,,None
+US-EAST,US-EAST-18A,General,NJ,B300; RTX PRO 6000,Unknown NJ site (Kenilworth?),Newest GPUs,Low
+US-CENTRAL,AUS1A,Dedicated,TX,,Core Scientific Austin,AUS code; only early Austin site,Medium
+US-CENTRAL,DFW1A,Dedicated,TX,,Lincoln Rackhouse Plano (1000 Coit Rd),DFW code; first Texas site (2023),Medium
+US-CENTRAL,US-CENTRAL-02A,Dedicated,TX,,One of: Denton / Helios / Flexential Plano / EdgeConneX Cedar Creek,,Low
+US-CENTRAL,US-CENTRAL-03A,Dedicated,TX,,One of: Denton / Helios / Flexential Plano / EdgeConneX Cedar Creek,,Low
+US-CENTRAL,US-CENTRAL-04A,Dedicated,TX,,One of: Denton / Helios / Flexential Plano / EdgeConneX Cedar Creek,,Low
+US-CENTRAL,US-CENTRAL-05A,Dedicated,TX,,One of: Denton / Helios / Flexential Plano / EdgeConneX Cedar Creek,,Low
+US-CENTRAL,US-CENTRAL-06A,General,TX,B300; H100,One of the Texas sites,,Low
+US-CENTRAL,US-CENTRAL-09A,General,TX,Vera Rubin NVL72; GB300 NVL72,Newest Texas site (Helios Phase I or Cedar Creek?),Vera Rubin = 2026 hardware,Low
+US-CENTRAL,SBN1A,Dedicated,IN,,Unknown South Bend-area site,SBN = South Bend airport code; not Hammond (lapsed),None
+US-CENTRAL,US-CENTRAL-01A,Dedicated,IL,,Prime Data Centers Elk Grove (ORD1),ORD1 = US Central in older docs,Medium
+US-CENTRAL,US-CENTRAL-07A,General,IL,GB300 NVL72; B200,Prime Elk Grove expansion?,Newer GPUs; Prime financed a build-to-suit in Jun 2026,Low
+US-CENTRAL,US-CENTRAL-08A,Dedicated,ND,,Applied Digital Ellendale Bldg 1,Only ND site; A/B = two live buildings,High
+US-CENTRAL,US-CENTRAL-08B,Dedicated,ND,,Applied Digital Ellendale Bldg 2,Only ND site; A/B = two live buildings,High
+US-CENTRAL,US-CENTRAL-10A,Dedicated,OK,,Core Scientific Muskogee,Only OK site,High
+US-CENTRAL,US-CENTRAL-11A,Dedicated,OH,,Unknown OH site,,None
+US-WEST,PDX2A,Dedicated,OR,,Flexential Hillsboro,PDX code; only known OR site,Medium
+US-WEST,US-WEST-03A,Dedicated,OR,,Unknown OR site,,None
+US-WEST,US-WEST-06A,Dedicated,OR,,Unknown OR site,,None
+US-WEST,RNO2A,General,NV,H100; L40; GH200; A100,Unknown Reno site (Switch Tahoe Reno?),RNO code; Switch has a Reno campus,Low
+US-WEST,US-WEST-01A,General,NV,H100; RTX PRO 6000,Switch Las Vegas (LAS1),US West = Las Vegas in older docs,Medium
+US-WEST,US-WEST-10A,General,NV,B300; RTX PRO 6000,Switch (GB300 deployment)?,Switch hosted CoreWeave's first GB300 NVL72,Low
+US-WEST,US-WEST-02A,Dedicated,AZ,,Unknown AZ site,,None
+US-WEST,US-WEST-02B,General,AZ,H100,Unknown AZ site,Aggregator says Arizona City (unverified),None
+US-WEST,US-WEST-04A,General,AZ,H200; H100; RTX PRO 6000,Unknown AZ site (Phoenix area),CoreWeave job posting for Phoenix data center technician,None
+US-WEST,US-WEST-05A,Dedicated,WA,,Unknown WA site (Quincy?),CoreWeave job posting for Quincy data center manager,None
+US-WEST,US-WEST-09B,General,WA,B200; H100; RTX PRO 6000,Unknown WA site,,None
+US-WEST,US-WEST-07A,Dedicated,CO,,Unknown CO site (Flexential Denver?),Flexential is a CoreWeave partner with a Denver metro,None
+US-WEST,US-WEST-08A,Dedicated,CA,,Unknown CA site,Aggregator says California City (unverified),None

@@ -1,0 +1,78 @@
+Colossus 2|2027-02-25|2065
+Anthropic-Amazon New Carlisle|2028-03-17|2310
+Microsoft Fairwater Wisconsin|2027-02-20|885
+Microsoft Fairwater Wisconsin|2028-05-13|2715
+Google Columbus|2027-07-01|464
+Meta Prometheus|2026-11-30|878
+Meta Prometheus|2027-01-15|962
+Meta Prometheus|2027-04-15|1045
+Meta Prometheus|2027-07-14|1128
+Meta Prometheus|2028-07-01|1328
+CoreWeave Denton TX|2027-05-31|395
+Anthropic Lake Mariner|2027-03-31|441
+Amazon Madison Mega Site|2027-03-01|478
+Amazon Madison Mega Site|2028-03-15|819
+Meta Cheyenne|2027-02-15|249
+AWS New Albany|2027-07-01|405
+Google Omaha|2028-01-23|379
+Google Omaha|2028-07-23|474
+Google Lincoln|2027-10-01|339
+QTS Richmond 3|2027-02-13|336
+Meta Montgomery|2027-02-02|266
+Meta Montgomery|2027-02-23|465
+Amazon Ridgeland|2027-02-09|341
+Amazon Ridgeland|2028-09-29|1008
+Google Storey County|2027-06-30|389
+Meta Los Lunas|2028-01-01|218
+Google Red Oak|2026-12-01|154
+CoreWeave Ellendale ND|2026-12-31|88
+CoreWeave Ellendale ND|2027-06-01|400
+CoreWeave Chester VA|2027-06-30|113
+AWS Berwick|2027-08-01|169
+STACK Infrastructure NVA02|2028-01-01|348
+Stream Phoenix|2030-01-01|220
+Vantage TX1|2027-08-31|128
+Anthropic Barber Lake|2026-12-30|168
+Anthropic Barber Lake|2027-04-30|207
+CoreWeave Lancaster Greenfield site|2027-06-30|92
+CoreWeave Muskogee OK|2026-12-31|70
+CoreWeave Muskogee OK|2027-12-31|153
+Crusoe Abilene Expansion|2027-09-17|336
+Crusoe Abilene Expansion|2027-11-11|672
+Goodnight|2027-03-15|103
+Goodnight|2027-05-15|206
+Goodnight|2027-10-01|1006
+Google Cedar Rapids|2026-12-31|87
+Google Cedar Rapids|2027-02-22|174
+Google Cedar Rapids|2027-05-23|261
+Google Fort Wayne|2026-12-01|173
+Google Fort Wayne|2027-03-31|345
+Google Fort Wayne|2027-08-28|518
+Google Fort Wayne|2028-01-25|690
+Google Fort Wayne|2028-06-23|863
+Meta Bowling Green|2027-02-01|86
+Meta Bowling Green|2027-04-01|163
+Meta Bowling Green|2028-01-01|422
+Meta Hyperion|2026-12-01|0
+Meta Hyperion|2028-01-01|1632
+OpenAI Stargate Lordstown|2027-03-01|214
+OpenAI Stargate Michigan|2028-12-31|988
+OpenAI Stargate Milam|2028-12-31|857
+OpenAI Stargate New Mexico|2028-12-31|1750
+OpenAI Stargate Shackelford|2027-08-15|140
+OpenAI Stargate Shackelford|2027-10-19|280
+OpenAI Stargate Shackelford|2027-11-18|420
+OpenAI Stargate Shackelford|2028-02-11|560
+OpenAI Stargate Shackelford|2028-03-08|700
+OpenAI Stargate Shackelford|2028-04-04|840
+OpenAI Stargate Shackelford|2028-05-12|980
+OpenAI Stargate Shackelford|2028-10-17|1120
+OpenAI Stargate Shackelford|2028-10-18|1260
+OpenAI Stargate Shackelford|2028-11-11|1400
+OpenAI Stargate Wisconsin|2028-12-31|902
+QTS Cedar Rapids|2026-12-31|448
+QTS Cedar Rapids|2027-11-15|1133
+QTS Eagle Mountain|2026-12-31|203
+QTS Eagle Mountain|2027-07-01|304
+Coreweave Helios|2028-01-01|600
+Coreweave Helios|2029-01-01|800
